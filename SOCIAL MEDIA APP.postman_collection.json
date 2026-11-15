@@ -1,0 +1,629 @@
+{
+  "info": {
+    "_postman_id": "1873bd36-d7e1-4f92-8a58-33462faca8ec",
+    "name": "SOCIAL MEDIA APP",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "50827779",
+    "_collection_link": "https://go.postman.co/collection/50827779-1873bd36-d7e1-4f92-8a58-33462faca8ec?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "auth",
+      "item": [
+        {
+          "name": "create account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "0"
+              },
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"userName\": \"mariaaa gad\",\r\n    \"email\":  \"mariamgad7@gmail.com\",\r\n    \"password\": \"Mariam78@@1\",\r\n    \"confirmPassword\": \"Mariam78@@1\",\r\n    \"phone\": \"+201029651324\",\r\n    \"DOB\": \"2000-01-01\",\r\n    \"gender\": 1,\r\n    \"role\": 0,\r\n    \"provider\": 0,\r\n    \"isTwoFactorEnabled\":false\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/auth/signup?lang=en",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "auth",
+                "signup"
+              ],
+              "query": [
+                {
+                  "key": "lang",
+                  "value": "en"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "login account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let response = pm.response.json();\r\npm.environment.set(\"BEARER_ACCESS_TOKEN\", response.data.accessToken);\r\npm.environment.set(\"BEARER_REFRESH_TOKEN\", response.data.refreshToken);\r\nconsole.log(\"™ Tokens saved to environment variables: ACCESS_TOKEN & REFRESH_TOKEN\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              },
+              {
+                "key": "x-forwarded-for",
+                "value": "50.45.210.10",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\":  \"mariamgad7777@gmail.com\",\r\n    \"password\": \"Mariam78@@1\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/auth/login?lang=ar",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ],
+              "query": [
+                {
+                  "key": "lang",
+                  "value": "ar"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "confirm email",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"mariamgad7777@gmail.com\",\r\n    \"otp\": \"881340\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/auth/confirm_email",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "auth",
+                "confirm_email"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "resend confirm email",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\":  \"hdydqcwiclrunenday@jbsze.net\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/auth/resend-confirm_email",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "auth",
+                "resend-confirm_email"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "rotate token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let response = pm.response.json();\r\npm.environment.set(\"BEARER_ACCESS_TOKEN\", response.data.accessToken);\r\npm.environment.set(\"BEARER_REFRESH_TOKEN\", response.data.refreshToken);\r\nconsole.log(\"™ Tokens saved to environment variables: ACCESS_TOKEN & REFRESH_TOKEN\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_REFRESH_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "url": {
+              "raw": "localhost:3000/auth/rotate-token",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "auth",
+                "rotate-token"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "logout",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"action\":0\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/user/logout",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "user",
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "user",
+      "item": [
+        {
+          "name": "profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/user/",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "user",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update user",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"gender\": 1,\r\n    \"firstName\": \"mariam \"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/user",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "user"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "privacy",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n   \"isPrivate\":true\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/user/privacy",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "user",
+                "privacy"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get users",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/user/search?name=mari&limit=2&page=1",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "user",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "mari"
+                },
+                {
+                  "key": "limit",
+                  "value": "2"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "follow",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "url": {
+              "raw": "localhost:3000/auth//follow/:followingId",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "auth",
+                "",
+                "follow",
+                ":followingId"
+              ],
+              "variable": [
+                {
+                  "key": "followingId",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "unfollow",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "New Request",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/user/suggestions",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "user",
+                "suggestions"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "forget password",
+      "item": [
+        {
+          "name": "request forget password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"mariamgad7777@gmail.com\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/auth/request-forget-password",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "auth",
+                "request-forget-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "verify forget password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\":\"mariamgad7777@gmail.com\",\r\n    \"otp\":\"987165\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/auth/verify-forget-password",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "auth",
+                "verify-forget-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "reset forget password",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"mariamgad7777@gmail.com\",\r\n    \"otp\": \"987165\",\r\n    \"password\": \"Mariam78@@1\",\r\n    \"confirmPassword\": \"Mariam78@@1\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/auth/reset-forget-password",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "auth",
+                "reset-forget-password"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

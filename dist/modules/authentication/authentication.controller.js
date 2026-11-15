@@ -1,0 +1,86 @@
+"use strict";
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const authentication_service_1 = __importDefault(require("./authentication.service"));
+const middleware_1 = require("../../middleware");
+const validators = __importStar(require("./authentiction.validation"));
+const utils_1 = require("../../common/utils");
+const enum_1 = require("../../common/enum");
+const router = (0, express_1.Router)({ strict: true, caseSensitive: true });
+router.post('/loginWithGmail', (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+    const { tokens, status } = await authentication_service_1.default.signUpWithGmail(req.body, (0, utils_1.getIssure)(req));
+    console.log(tokens);
+    return { status, data: tokens };
+}));
+router.post('/signup', (0, middleware_1.validation)(validators.signUpSchema), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+    const data = await authentication_service_1.default.signup(req.validate.body);
+    console.log(data);
+    return { status: 201, data };
+}));
+router.patch("/confirm_email", (0, middleware_1.validation)(validators.confirmEmail), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+    await authentication_service_1.default.confirmEmail(req.validate.body);
+}));
+router.patch("/resend-confirm_email", (0, middleware_1.validation)(validators.reSendConfirmEmail), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+    await authentication_service_1.default.reSendConfirmEmail(req.validate.body);
+}));
+router.post("/request-forget-password", (0, middleware_1.validation)(validators.reSendConfirmEmail), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+    const result = await authentication_service_1.default.requestForgetPassword(req.validate.body);
+}));
+router.post("/verify-forget-password", (0, middleware_1.validation)(validators.confirmEmail), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+    const data = await authentication_service_1.default.verifyForgetPassword(req.validate.body);
+    return { message: 'Forget Password Verified Successfully' };
+}));
+router.patch("/reset-forget-password", (0, middleware_1.validation)(validators.reSetForgetPassword), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+    const data = await authentication_service_1.default.reSetForgetPassword(req.validate.body);
+    return { message: 'Reset Forget Password Successfully', data };
+}));
+router.post('/login', (0, middleware_1.validation)(validators.login), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+    const data = await authentication_service_1.default.login(req.validate.body, (0, utils_1.getIssure)(req));
+    console.log(data);
+    return { data };
+}));
+router.post("/rotate-token", (0, middleware_1.authentication)(enum_1.TokenTypeEnum.REFRESH), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+    const data = await authentication_service_1.default.routateToken(req.payload, req.user, (0, utils_1.getIssure)(req));
+    return { message: 'User Token Rotated Successfully ', data };
+}));
+router.post("/logout", (0, middleware_1.authentication)(), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+    const data = await authentication_service_1.default.logOut(req.payload, req.user, req.body);
+    return { message: 'User Loged Out Successfully ', data };
+}));
+exports.default = router;
