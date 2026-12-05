@@ -1,0 +1,1380 @@
+{
+  "info": {
+    "_postman_id": "1873bd36-d7e1-4f92-8a58-33462faca8ec",
+    "name": "SOCIAL MEDIA APP",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "50827779",
+    "_collection_link": "https://go.postman.co/collection/50827779-1873bd36-d7e1-4f92-8a58-33462faca8ec?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "auth",
+      "item": [
+        {
+          "name": "create account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "0"
+              },
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"userName\": \"mariaaa gad\",\r\n    \"email\":  \"mariamgad7777@gmail.com\",\r\n    \"password\": \"Mariam78@@1\",\r\n    \"confirmPassword\": \"Mariam78@@1\",\r\n    \"phone\": \"+201029651324\",\r\n    \"DOB\": \"2000-01-01\",\r\n    \"gender\": 1,\r\n    \"role\": 0,\r\n    \"provider\": 0,\r\n    \"isTwoFactorEnabled\":false\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/auth/signup?lang=en",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "auth",
+                "signup"
+              ],
+              "query": [
+                {
+                  "key": "lang",
+                  "value": "en"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "login account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let response = pm.response.json();",
+                  "pm.environment.set(\"BEARER_ACCESS_TOKEN\", response.data.accessToken);",
+                  "pm.environment.set(\"BEARER_REFRESH_TOKEN\", response.data.refreshToken);",
+                  "console.log(\"™ Tokens saved to environment variables: ACCESS_TOKEN & REFRESH_TOKEN\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              },
+              {
+                "key": "x-forwarded-for",
+                "value": "50.45.210.10",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"mariammgad77@gmail.com\",\r\n    \"password\": \"Mariam78@@1\",\r\n    \"FCM\": \"d0cUN8WqGm-FAlya1GHlp9:APA91bGkBYKlF209rTMempndMM5S5r_XAM_WdQnfhGtLsB18FzBk9CIuwQJ8FiHxL8rdzdonzA_MlfANd-cpYZasJ-qy1_OnXRxdelmTfqTBE9Y3blFVsuA\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/auth/login?lang=ar",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ],
+              "query": [
+                {
+                  "key": "lang",
+                  "value": "ar"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "confirm email",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"mariamgad7777@gmail.com\",\r\n    \"otp\": \"615098\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/auth/confirm_email",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "auth",
+                "confirm_email"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "resend confirm email",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\":  \"hdydqcwiclrunenday@jbsze.net\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/auth/resend-confirm_email",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "auth",
+                "resend-confirm_email"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "rotate token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let response = pm.response.json();",
+                  "pm.environment.set(\"BEARER_ACCESS_TOKEN\", response.data.accessToken);",
+                  "pm.environment.set(\"BEARER_REFRESH_TOKEN\", response.data.refreshToken);",
+                  "console.log(\"™ Tokens saved to environment variables: ACCESS_TOKEN & REFRESH_TOKEN\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_REFRESH_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"FCM\": \"d0cUN8WqGm-FAlya1GHlp9:APA91bGkBYKlF209rTMempndMM5S5r_XAM_WdQnfhGtLsB18FzBk9CIuwQJ8FiHxL8rdzdonzA_MlfANd-cpYZasJ-qy1_OnXRxdelmTfqTBE9Y3blFVsuA\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "localhost:3000/auth/rotate-token",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "auth",
+                "rotate-token"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "logout",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"action\": 0,\r\n    \"FCM\": \"d0cUN8WqGm-FAlya1GHlp9:APA91bGkBYKlF209rTMempndMM5S5r_XAM_WdQnfhGtLsB18FzBk9CIuwQJ8FiHxL8rdzdonzA_MlfANd-cpYZasJ-qy1_OnXRxdelmTfqTBE9Y3blFVsuA\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/auth/logout",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "user",
+      "item": [
+        {
+          "name": "profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/user/",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "user",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update user",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"gender\": 1,\r\n    \"firstName\": \"mariam \"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/user",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "user"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "privacy",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n   \"isPrivate\":true\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/user/privacy",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "user",
+                "privacy"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get users",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/user/search?name=mari&limit=2&page=1",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "user",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "mari"
+                },
+                {
+                  "key": "limit",
+                  "value": "2"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "user suggestions",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/user/suggestions",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "user",
+                "suggestions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "profile image",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "41.45.210.10"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "attachment",
+                  "type": "file",
+                  "src": [
+                    "/C:/Users/free bytes/OneDrive/Pictures/Screenshots/لقطة شاشة 2026-08-16 031402.png"
+                  ]
+                },
+                {
+                  "key": "cover",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                },
+                {
+                  "key": "",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/user/profile-image",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "user",
+                "profile-image"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "profile image covers",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "41.45.210.10"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "attachments",
+                  "type": "file",
+                  "src": [
+                    "/D:/New folder/KINGSTON/react/eng-mahmoudhesham/typescript/TS/TS.png",
+                    "/D:/Deci/images/الختام.png"
+                  ]
+                },
+                {
+                  "key": "cover",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                },
+                {
+                  "key": "",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/user/profile-cover-image",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "user",
+                "profile-cover-image"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete user folder",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "41.45.210.10"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/user/delete-user-folder",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "user",
+                "delete-user-folder"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "pre-signed url",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "41.45.210.10"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"ContentType\":\"image/png\",\r\n     \"Originalname\":\"one/png\" \r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/user/presigned-url",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "user",
+                "presigned-url"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "https://mariam-social-media-bucket.s3.eu-north-1.amazonaws.com/SOCIAL_MEDIA_APP/User/6b1365c91c9407882033d235/Profile/b2",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "file",
+              "file": {
+                "src": "/D:/Deci/images/الختام.png"
+              }
+            },
+            "url": {
+              "raw": "https://mariam-social-media-bucket.s3.eu-north-1.amazonaws.com/SOCIAL_MEDIA_APP/User/6b1365c91c9407882033d235/Profile/b27f5eaf-2c72-4c92-956b-a0f723dea395_one/png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=AKIAURUHU5DG7BIBKQVN%2F20261205%2Feu-north-1%2Fs3%2Faws4_request&X-Amz-Date=20261205T013346Z&X-Amz-Expires=1800&X-Amz-Signature=9c2adf5a482b72e4aa293c671dc315a179d304ae65a0bc9d09bdd19828af06f0&X-Amz-SignedHeaders=host&x-amz-checksum-crc32=AAAAAA%3D%3D&x-amz-sdk-checksum-algorithm=CRC32&x-id=PutObject",
+              "protocol": "https",
+              "host": [
+                "mariam-social-media-bucket",
+                "s3",
+                "eu-north-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "SOCIAL_MEDIA_APP",
+                "User",
+                "6b1365c91c9407882033d235",
+                "Profile",
+                "b27f5eaf-2c72-4c92-956b-a0f723dea395_one",
+                "png"
+              ],
+              "query": [
+                {
+                  "key": "X-Amz-Algorithm",
+                  "value": "AWS4-HMAC-SHA256"
+                },
+                {
+                  "key": "X-Amz-Content-Sha256",
+                  "value": "UNSIGNED-PAYLOAD"
+                },
+                {
+                  "key": "X-Amz-Credential",
+                  "value": "AKIAURUHU5DG7BIBKQVN%2F20261205%2Feu-north-1%2Fs3%2Faws4_request"
+                },
+                {
+                  "key": "X-Amz-Date",
+                  "value": "20261205T013346Z"
+                },
+                {
+                  "key": "X-Amz-Expires",
+                  "value": "1800"
+                },
+                {
+                  "key": "X-Amz-Signature",
+                  "value": "9c2adf5a482b72e4aa293c671dc315a179d304ae65a0bc9d09bdd19828af06f0"
+                },
+                {
+                  "key": "X-Amz-SignedHeaders",
+                  "value": "host"
+                },
+                {
+                  "key": "x-amz-checksum-crc32",
+                  "value": "AAAAAA%3D%3D"
+                },
+                {
+                  "key": "x-amz-sdk-checksum-algorithm",
+                  "value": "CRC32"
+                },
+                {
+                  "key": "x-id",
+                  "value": "PutObject"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "forget password",
+      "item": [
+        {
+          "name": "request forget password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"mariamgad7777@gmail.com\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/auth/request-forget-password",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "auth",
+                "request-forget-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "verify forget password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\":\"mariamgad7777@gmail.com\",\r\n    \"otp\":\"133318\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/auth/verify-forget-password",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "auth",
+                "verify-forget-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "reset forget password",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"mariamgad7777@gmail.com\",\r\n    \"otp\": \"133318\",\r\n    \"password\": \"Mariam78@@11\",\r\n    \"confirmPassword\": \"Mariam78@@11\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/auth/reset-forget-password",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "auth",
+                "reset-forget-password"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "notification",
+      "item": [
+        {
+          "name": "send notification",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"token\":\"fxlzWpzOOg0bAbmih819oa:APA91bGGFy2OxNV-0iixwUAQgTgnwhJGukK5J1sZPgTJX5bPrp0h59Fr4GXrOX-0OOcjUAmvsmI-CqsJ5V0ZNv85abVVGLTD4zIql6QekWETyA5dg_EX7ew\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/send-notification",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "send-notification"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "create notification",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"recipient_id\": \"6b1365c91c9407882033d235\",\r\n    \"type\": 1,\r\n    \"target_id\": \"6b1365c91c9407882033d235\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/notification/create-notification",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "notification",
+                "create-notification"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "notification id",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "url": {
+              "raw": "localhost:3000/notification/notification-by-id/:notificationId",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "notification",
+                "notification-by-id",
+                ":notificationId"
+              ],
+              "variable": [
+                {
+                  "key": "notificationId",
+                  "value": "6b14175875c9aa87d9bd0fd4"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "read notification",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "url": {
+              "raw": "localhost:3000/notification/mark-as-read/:notificationId",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "notification",
+                "mark-as-read",
+                ":notificationId"
+              ],
+              "variable": [
+                {
+                  "key": "notificationId",
+                  "value": "6b14175875c9aa87d9bd0fd4"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete notification",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "url": {
+              "raw": "localhost:3000/notification/delete-notification/:notificationId",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "notification",
+                "delete-notification",
+                ":notificationId"
+              ],
+              "variable": [
+                {
+                  "key": "notificationId",
+                  "value": "6b14175875c9aa87d9bd0fd4"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "my notification",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "url": {
+              "raw": "localhost:3000/notification/my-notifications",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "notification",
+                "my-notifications"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "follow",
+      "item": [
+        {
+          "name": "follow",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "url": {
+              "raw": "localhost:3000/follow/:followingId",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "follow",
+                ":followingId"
+              ],
+              "variable": [
+                {
+                  "key": "followingId",
+                  "value": "6b1452ee258d2e7e36a3fad7"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "my following",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "url": {
+              "raw": "localhost:3000/follow/get-my-followers",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "follow",
+                "get-my-followers"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "my followers",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "url": {
+              "raw": "localhost:3000/follow/get-my-following",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "follow",
+                "get-my-following"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "user following",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "url": {
+              "raw": "localhost:3000/follow/get-user-following/:userId",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "follow",
+                "get-user-following",
+                ":userId"
+              ],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "6b1452ee258d2e7e36a3fad7"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "user followers",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "url": {
+              "raw": "localhost:3000/follow/get-user-followers/:userId",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "follow",
+                "get-user-followers",
+                ":userId"
+              ],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "6b1452ee258d2e7e36a3fad7"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "unfollow",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "url": {
+              "raw": "localhost:3000/follow/:followingId",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "follow",
+                ":followingId"
+              ],
+              "variable": [
+                {
+                  "key": "followingId",
+                  "value": "6b1452b8258d2e7e36a3fad6"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "follow request",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \r\n    \"action\":1\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "localhost:3000/follow/manage-follow-request/:followId",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "follow",
+                "manage-follow-request",
+                ":followId"
+              ],
+              "variable": [
+                {
+                  "key": "followId",
+                  "value": "6b14692ec11010a09c39a502"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
