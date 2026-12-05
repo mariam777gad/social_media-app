@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ORIGIN = exports.INSTAGRAM = exports.TWITTER = exports.FACEBOOK = exports.APP_NAME = exports.APP_EMAIL = exports.APP_PASSWORD = exports.WEB_CLIENT_IDS = exports.REFRESH_TOKEN_EXPIRES_IN = exports.REFRESH_USER_TOKEN_SEGNATURE = exports.REFRESH_ADMIN_TOKEN_SEGNATURE = exports.ACCESS_TOKEN_EXPIRES_IN = exports.ACCESS_USER_TOKEN_SEGNATURE = exports.ACCESS_ADMIN_TOKEN_SEGNATURE = exports.ENC_KEY = exports.ENC_IV = exports.NODE_ENV = exports.REDIS_URI = exports.DB_URI_LOCAL = exports.DB_URI = exports.PORT = void 0;
+exports.AWS_ExpiresIn = exports.AWS_BUCKET_NAME = exports.AWS_REGION = exports.AWS_ACCESS_SECRET_KEY = exports.AWS_ACCESS_KEY_ID = exports.ORIGIN = exports.INSTAGRAM = exports.TWITTER = exports.FACEBOOK = exports.APP_NAME = exports.APP_EMAIL = exports.APP_PASSWORD = exports.WEB_CLIENT_IDS = exports.REFRESH_TOKEN_EXPIRES_IN = exports.REFRESH_USER_TOKEN_SEGNATURE = exports.REFRESH_ADMIN_TOKEN_SEGNATURE = exports.ACCESS_TOKEN_EXPIRES_IN = exports.ACCESS_USER_TOKEN_SEGNATURE = exports.ACCESS_ADMIN_TOKEN_SEGNATURE = exports.ENC_KEY = exports.ENC_IV = exports.NODE_ENV = exports.REDIS_URI = exports.DB_URI_LOCAL = exports.DB_URI = exports.PORT = void 0;
 const dotenv_1 = require("dotenv");
 const node_path_1 = require("node:path");
 (0, dotenv_1.config)({ path: (0, node_path_1.resolve)(`.env.${process.env.NODE_ENV ?? "development"}`) });
@@ -25,3 +25,8 @@ exports.FACEBOOK = process.env.FACEBOOK;
 exports.TWITTER = process.env.TWITTER;
 exports.INSTAGRAM = process.env.INSTAGRAM;
 exports.ORIGIN = process.env.ORIGIN?.split(',') || [];
+exports.AWS_ACCESS_KEY_ID = process.env.AWS_ACCESS_KEY_ID;
+exports.AWS_ACCESS_SECRET_KEY = process.env.AWS_ACCESS_SECRET_KEY;
+exports.AWS_REGION = process.env.AWS_REGION;
+exports.AWS_BUCKET_NAME = process.env.AWS_BUCKET_NAME;
+exports.AWS_ExpiresIn = parseInt(process.env.AWS_ExpiresIn ?? "1800");

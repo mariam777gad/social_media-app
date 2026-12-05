@@ -1,0 +1,1 @@
+export { default as FollowController } from './follow.controller'

@@ -1,6 +1,7 @@
 import mongoose, { HydratedDocument } from "mongoose";
-import { GenderEnum, ProviderEnum, RoleEnum } from "../../common/enum";
+import { AccountStatusEnum, GenderEnum, ProviderEnum, RoleEnum } from "../../common/enum";
 import { IUser } from "../../common/interface";
+import { hash, encryption } from "../../common/security";
 
 const UserSchema = new mongoose.Schema<IUser>({
     firstName: {
@@ -36,6 +37,10 @@ const UserSchema = new mongoose.Schema<IUser>({
     confirmPassword: Date,
     phone: String,
     image: String,
+    coverImage: [{
+        type: String,
+        ref: 'User'
+    }],
     changeCredentialTime: Date,
     role: {
         type: Number,
@@ -62,10 +67,16 @@ const UserSchema = new mongoose.Schema<IUser>({
     following: [{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User'
-    }]
+    }],
+    status: {
+        type: Number,
+        enum: AccountStatusEnum,
+        default: AccountStatusEnum.ACTIVE
+    },
+    changeStatusAt: Date
 
 }, {
-    collection: 'SARAHA_APP_USERS',
+    collection: 'SOCIAL_APP_USERS',
     timestamps: true,
     autoIndex: true,
     strict: true,
@@ -83,6 +94,67 @@ UserSchema.virtual('userName').set(function (value) {
     return `${this.firstName} ${this.lastName}`
 })
 
+UserSchema.pre("save", async function () {
+
+    if (this.isModified('password')) {
+        this.password = await hash(this.password)
+    }
+
+    if (this.isModified('phone')) {
+        this.phone = await encryption(this.phone as string)
+    }
+
+})
+
+UserSchema.pre(["findOne", "find", 'countDocuments'], async function () {
+
+    const query = this.getFilter()
+    if (query.paranoid != false) {
+        this.setQuery({
+            ...query, status: { $ne: AccountStatusEnum.ARCHIVE }
+        })
+    }
+
+})
+
+UserSchema.pre(["updateOne", "updateMany", 'findOneAndUpdate'], async function () {
+
+    const query = this.getFilter()
+    const update = this.getUpdate() as HUser
+    if (update.status === AccountStatusEnum.ARCHIVE) {
+        this.setQuery({
+            ...query, status: { $ne: AccountStatusEnum.ARCHIVE }
+        })
+    } else if (update.status === AccountStatusEnum.ACTIVE) {
+        this.setQuery({
+            ...query, status: { $eq: AccountStatusEnum.ARCHIVE }
+        })
+    }
+
+    if (!update.status && query.paranoid !== false) {
+        this.setQuery({
+            ...query, status: { $ne: AccountStatusEnum.ARCHIVE }
+        })
+    }
+
+    this.setUpdate({
+        ...this.getUpdate(),
+        ...(update.status ? { changeStatusAt: new Date() } : {})
+    })
+
+})
+
+UserSchema.pre(["deleteOne", "deleteMany", "findOneAndDelete"], async function () {
+
+    const query = this.getFilter()
+
+    if (!query.force) {
+        this.setQuery({
+            ...query, status: { $eq: AccountStatusEnum.ARCHIVE }
+        })
+    }
+
+})
 
 export const UserModel = mongoose.models.User || mongoose.model<IUser>('User', UserSchema)
 export type HUser = HydratedDocument<IUser>

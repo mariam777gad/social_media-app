@@ -1,3 +1,5 @@
 /.env.development
 /.env.production
 /node_modules
+/assets
+src/config/socialapp-e5037-firebase-adminsdk-fbsvc-1c8ad6848e.json

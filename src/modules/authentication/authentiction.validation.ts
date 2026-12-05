@@ -1,11 +1,12 @@
 import * as zod from 'zod'
 import { GeneralValidationFields } from '../../common/utils'
-import { LanguageEnum } from '../../common/enum/'
+import { LanguageEnum } from '../../common/enum'
 
 export const loginSchema = (lang: LanguageEnum) => {
     return zod.strictObject({
         email: GeneralValidationFields.email(lang),
-        password: GeneralValidationFields.password(lang)
+        password: GeneralValidationFields.password(lang),
+        FCM: zod.string().optional()
     })
 }
 

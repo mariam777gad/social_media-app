@@ -1,4 +1,4 @@
-import { GenderEnum, ProviderEnum, RoleEnum } from "../enum"
+import { AccountStatusEnum, GenderEnum, ProviderEnum, RoleEnum } from "../enum"
 import mongoose from "mongoose"
 
 export type UserId = mongoose.Types.ObjectId
@@ -25,5 +25,7 @@ export interface IUser {
     isPrivate?: boolean;
     followers?: UserId[];
     following?: UserId[];
+    status:AccountStatusEnum;
+    changeStatusAt:Date
 }
 

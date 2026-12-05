@@ -39,7 +39,8 @@ const utils_1 = require("../../common/utils");
 const loginSchema = (lang) => {
     return zod.strictObject({
         email: utils_1.GeneralValidationFields.email(lang),
-        password: utils_1.GeneralValidationFields.password(lang)
+        password: utils_1.GeneralValidationFields.password(lang),
+        FCM: zod.string().optional()
     });
 };
 exports.loginSchema = loginSchema;

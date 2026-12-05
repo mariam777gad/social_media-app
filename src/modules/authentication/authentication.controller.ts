@@ -32,24 +32,27 @@ router.post('/signup',
 
 router.patch("/confirm_email", validation(validators.confirmEmail),
     ResponseFormatter(
-        async (req: Request, res: Response, next: NextFunction) => {
+        async (req: Request, res: Response, next: NextFunction): Promise<ISuccessResponse> => {
             await authservice.confirmEmail(req.validate.body)
+            return { message: 'Confirm Email Successfully' }
         }
     )
 )
 
 router.patch("/resend-confirm_email", validation(validators.reSendConfirmEmail),
     ResponseFormatter(
-        async (req: Request, res: Response, next: NextFunction) => {
+        async (req: Request, res: Response, next: NextFunction): Promise<ISuccessResponse> => {
             await authservice.reSendConfirmEmail(req.validate.body)
+            return { message: 'Resend Confirm Email Successfully' }
         }
     )
 )
 
 router.post("/request-forget-password", validation(validators.reSendConfirmEmail),
     ResponseFormatter(
-        async (req: Request, res: Response, next: NextFunction) => {
-            const result = await authservice.requestForgetPassword(req.validate.body)
+        async (req: Request, res: Response, next: NextFunction): Promise<ISuccessResponse> => {
+            await authservice.requestForgetPassword(req.validate.body)
+            return { message: 'Request Forget Password Successfully' }
         }
     )
 )
@@ -86,16 +89,16 @@ router.post('/login',
 router.post("/rotate-token", authentication(TokenTypeEnum.REFRESH),
     ResponseFormatter(
         async (req: Request, res: Response, next: NextFunction): Promise<ISuccessResponse<ILoginResponse>> => {
-            const data = await authservice.routateToken(req.payload, req.user, getIssure(req))
+            const data = await authservice.routateToken(req.payload, req.user, getIssure(req), req.body)
             return { message: 'User Token Rotated Successfully ', data }
         }
     )
 )
 
 router.post("/logout", authentication(), ResponseFormatter(
-    async (req: Request, res: Response, next: NextFunction) => {
-        const data = await authservice.logOut(req.payload, req.user, req.body)
-        return { message: 'User Loged Out Successfully ', data }
+    async (req: Request, res: Response, next: NextFunction): Promise<ISuccessResponse> => {
+        await authservice.logOut(req.payload, req.user, req.body)
+        return { message: 'User Loged Out Successfully ' }
     }
 ))
 

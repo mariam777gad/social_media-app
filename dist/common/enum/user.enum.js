@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.LanguageEnum = exports.ProviderEnum = exports.RoleEnum = exports.GenderEnum = void 0;
+exports.AccountStatusEnum = exports.LanguageEnum = exports.ProviderEnum = exports.RoleEnum = exports.GenderEnum = void 0;
 var GenderEnum;
 (function (GenderEnum) {
     GenderEnum[GenderEnum["MALE"] = 0] = "MALE";
@@ -21,3 +21,8 @@ var LanguageEnum;
     LanguageEnum[LanguageEnum["AR"] = 0] = "AR";
     LanguageEnum[LanguageEnum["EN"] = 1] = "EN";
 })(LanguageEnum || (exports.LanguageEnum = LanguageEnum = {}));
+var AccountStatusEnum;
+(function (AccountStatusEnum) {
+    AccountStatusEnum[AccountStatusEnum["ARCHIVE"] = 0] = "ARCHIVE";
+    AccountStatusEnum[AccountStatusEnum["ACTIVE"] = 1] = "ACTIVE";
+})(AccountStatusEnum || (exports.AccountStatusEnum = AccountStatusEnum = {}));

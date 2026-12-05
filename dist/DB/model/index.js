@@ -15,3 +15,5 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 __exportStar(require("./user.model"), exports);
+__exportStar(require("./notification.model"), exports);
+__exportStar(require("./follow.model"), exports);

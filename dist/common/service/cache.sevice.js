@@ -66,6 +66,18 @@ class CacheService {
     async Decr({ key }) {
         return await this.client.decr(key);
     }
+    async sAdd({ key, value }) {
+        return await this.client.sAdd(key, value);
+    }
+    async sRem({ key, value }) {
+        return await this.client.sRem(key, value);
+    }
+    async sMembers({ key }) {
+        return await this.client.sMembers(key);
+    }
+    async sCard({ key }) {
+        return await this.client.sCard(key);
+    }
 }
 exports.CacheService = CacheService;
 exports.cacheService = new CacheService();

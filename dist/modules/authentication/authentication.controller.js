@@ -55,12 +55,15 @@ router.post('/signup', (0, middleware_1.validation)(validators.signUpSchema), (0
 }));
 router.patch("/confirm_email", (0, middleware_1.validation)(validators.confirmEmail), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
     await authentication_service_1.default.confirmEmail(req.validate.body);
+    return { message: 'Confirm Email Successfully' };
 }));
 router.patch("/resend-confirm_email", (0, middleware_1.validation)(validators.reSendConfirmEmail), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
     await authentication_service_1.default.reSendConfirmEmail(req.validate.body);
+    return { message: 'Resend Confirm Email Successfully' };
 }));
 router.post("/request-forget-password", (0, middleware_1.validation)(validators.reSendConfirmEmail), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
-    const result = await authentication_service_1.default.requestForgetPassword(req.validate.body);
+    await authentication_service_1.default.requestForgetPassword(req.validate.body);
+    return { message: 'Request Forget Password Successfully' };
 }));
 router.post("/verify-forget-password", (0, middleware_1.validation)(validators.confirmEmail), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
     const data = await authentication_service_1.default.verifyForgetPassword(req.validate.body);
@@ -76,11 +79,11 @@ router.post('/login', (0, middleware_1.validation)(validators.login), (0, middle
     return { data };
 }));
 router.post("/rotate-token", (0, middleware_1.authentication)(enum_1.TokenTypeEnum.REFRESH), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
-    const data = await authentication_service_1.default.routateToken(req.payload, req.user, (0, utils_1.getIssure)(req));
+    const data = await authentication_service_1.default.routateToken(req.payload, req.user, (0, utils_1.getIssure)(req), req.body);
     return { message: 'User Token Rotated Successfully ', data };
 }));
 router.post("/logout", (0, middleware_1.authentication)(), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
-    const data = await authentication_service_1.default.logOut(req.payload, req.user, req.body);
-    return { message: 'User Loged Out Successfully ', data };
+    await authentication_service_1.default.logOut(req.payload, req.user, req.body);
+    return { message: 'User Loged Out Successfully ' };
 }));
 exports.default = router;

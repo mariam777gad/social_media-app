@@ -1,0 +1,48 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.NotificationModel = void 0;
+const mongoose_1 = __importDefault(require("mongoose"));
+const enum_1 = require("../../common/enum");
+const NotificationSchema = new mongoose_1.default.Schema({
+    sender_id: {
+        type: mongoose_1.default.Schema.Types.ObjectId,
+        ref: "User",
+        required: true
+    },
+    recipient_id: {
+        type: mongoose_1.default.Schema.Types.ObjectId,
+        ref: "User",
+        required: true
+    },
+    type: {
+        type: Number,
+        enum: enum_1.NotificationTypeEnum,
+        default: enum_1.NotificationTypeEnum.LIKE
+    },
+    target_id: {
+        type: mongoose_1.default.Schema.Types.ObjectId,
+        required: true
+    },
+    isRead: {
+        type: Boolean,
+        default: false
+    },
+    createdAt: {
+        type: Date,
+        default: Date.now
+    }
+}, {
+    collection: 'SOCIAL_APP_NOTIFICATIONS',
+    timestamps: true,
+    autoIndex: true,
+    strict: true,
+    strictQuery: true,
+    optimisticConcurrency: true,
+    validateBeforeSave: true,
+    toObject: { virtuals: true },
+    toJSON: { virtuals: true }
+});
+exports.NotificationModel = mongoose_1.default.models.Notification || mongoose_1.default.model('Notification', NotificationSchema);

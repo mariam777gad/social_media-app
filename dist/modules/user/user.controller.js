@@ -40,10 +40,11 @@ const express_1 = require("express");
 const middleware_1 = require("../../middleware");
 const user_service_js_1 = __importDefault(require("./user.service.js"));
 const validators = __importStar(require("./user.validation.js"));
+const multer_1 = require("../../common/utils/multer");
 const router = (0, express_1.Router)({ caseSensitive: true, strict: true });
 router.get("/", (0, middleware_1.authentication)(), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
     const data = await user_service_js_1.default.profile(req.user);
-    return { res, message: 'User Found ', data };
+    return { message: 'User Found ', data };
 }));
 router.patch("/", (0, middleware_1.authentication)(), (0, middleware_1.validation)(validators.updateSchema), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
     const result = await user_service_js_1.default.updateUserInfo(req.user, req.validate.body);
@@ -57,16 +58,34 @@ router.get('/search', (0, middleware_1.authentication)(), (0, middleware_1.valid
     const data = await user_service_js_1.default.getUsers(req.user, req.validate.query);
     return { message: 'Users Fetched Successfully', data };
 }));
-router.patch("/follow/:followingId", (0, middleware_1.authentication)(), (0, middleware_1.validation)(validators.followAndUnFollowSchema), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
-    const data = await user_service_js_1.default.followUser(req.user, req.validate.params);
-    return { message: 'User Followed Successfully', data };
-}));
-router.patch("/unfollow/:followingId", (0, middleware_1.authentication)(), (0, middleware_1.validation)(validators.followAndUnFollowSchema), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
-    const data = await user_service_js_1.default.unfollowUser(req.user, req.validate.params);
-    return { message: 'User Unfollowed Successfully', data };
-}));
 router.get('/suggestions', (0, middleware_1.authentication)(), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
     const data = await user_service_js_1.default.getSuggestion(req.user);
     return { message: 'Suggestions Fetched Successfully', data };
+}));
+router.patch("/profile-image", (0, middleware_1.authentication)(), (0, middleware_1.uploadMiddleware)({
+    isRequired: true,
+    multerMiddelware: (0, multer_1.localFileUpload)({}).single('attachment'),
+    customPath: "User",
+    validation: multer_1.fileValidation.image
+}), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+    const account = await user_service_js_1.default.profileImage(req.file, req.user);
+    return { message: 'User Image Added Successfully ', data: account };
+}));
+router.patch("/profile-cover-image", (0, middleware_1.authentication)(), (0, middleware_1.uploadMiddleware)({
+    isRequired: true,
+    multerMiddelware: (0, multer_1.localFileUpload)({}).array('attachments', 3),
+    customPath: "UserCover",
+    validation: multer_1.fileValidation.image
+}), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+    const account = await user_service_js_1.default.profileCoverImages(req.files, req.user);
+    return { message: 'User Image Cover Added Successfully ', data: account };
+}));
+router.patch("/delete-user-folder", (0, middleware_1.authentication)(), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+    const account = await user_service_js_1.default.deleteUserFolder(req.user);
+    return { message: 'User Folder Deleted Successfully ', data: account };
+}));
+router.patch("/presigned-url", (0, middleware_1.authentication)(), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+    const url = await user_service_js_1.default.preSignedURL(req.body, req.user);
+    return { message: 'Get PreSigned URL Successfully ', data: url };
 }));
 exports.default = router;

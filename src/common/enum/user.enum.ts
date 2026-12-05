@@ -17,3 +17,8 @@ export enum LanguageEnum {
     AR,
     EN
 }
+
+export enum AccountStatusEnum {
+    ARCHIVE,
+    ACTIVE
+}

@@ -10,13 +10,15 @@ class UserService {
     userRepository;
     casheService;
     tokenService;
+    cloudService;
     constructor() {
         this.userRepository = new repository_1.UserRepository();
         this.casheService = service_1.cacheService;
         this.tokenService = service_1.tokenService;
+        this.cloudService = service_1.cloudService;
     }
     async profile(account) {
-        return account;
+        return account.toJSON();
     }
     async updateUserInfo(account, inputs) {
         const { userName, firstName, lastName, DOB, gender, phone, image } = inputs;
@@ -37,7 +39,7 @@ class UserService {
         });
         if (!user)
             throw new exception_1.NotFoundException('User Not Found');
-        return user;
+        return user.toJSON();
     }
     async changeAccountPrivacy(account, inputs) {
         const { isPrivate } = inputs;
@@ -50,7 +52,7 @@ class UserService {
         });
         if (!user)
             throw new exception_1.NotFoundException('User Not Found');
-        return user;
+        return user.toJSON();
     }
     async getUsers(user, { name, page, limit }) {
         return await this.userRepository.paginate({
@@ -69,42 +71,6 @@ class UserService {
             },
         });
     }
-    async followUser(user, { followingId }) {
-        if (user._id.toString() === followingId) {
-            throw new exception_1.ConflictException("You cannot follow yourself");
-        }
-        const targetUser = await this.userRepository.findById({ id: (0, utils_1.toObjectId)(followingId) });
-        if (!targetUser) {
-            throw new exception_1.NotFoundException("User not found");
-        }
-        await this.userRepository.findByIdAndUpdate({
-            id: user._id,
-            update: { $addToSet: { following: (0, utils_1.toObjectId)(followingId) } },
-        });
-        const updatedFollowing = await this.userRepository.findByIdAndUpdate({
-            id: (0, utils_1.toObjectId)(followingId),
-            update: { $addToSet: { followers: user._id } },
-        });
-        return updatedFollowing;
-    }
-    async unfollowUser(user, { followingId }) {
-        if (user._id.toString() === followingId) {
-            throw new exception_1.ConflictException("You can not unfollow yourself");
-        }
-        const targetUser = await this.userRepository.findById({ id: (0, utils_1.toObjectId)(followingId) });
-        if (!targetUser) {
-            throw new exception_1.NotFoundException("User not found");
-        }
-        await this.userRepository.findByIdAndUpdate({
-            id: user._id,
-            update: { $pull: { following: (0, utils_1.toObjectId)(followingId) } },
-        });
-        const updatedTarget = await this.userRepository.findByIdAndUpdate({
-            id: (0, utils_1.toObjectId)(followingId),
-            update: { $pull: { followers: user._id } },
-        });
-        return updatedTarget;
-    }
     async getSuggestion(user) {
         const following = [...(user.following ?? []), user._id];
         return await this.userRepository.paginate({
@@ -118,6 +84,36 @@ class UserService {
                 sort: { createdAt: -1 },
             },
         });
+    }
+    async profileImage(file, user) {
+        const oldImage = user.image;
+        const { Key } = await this.cloudService.uploadLargeAsset({ file, path: `User/${user._id.toString()}/Profile` });
+        user.image = Key;
+        await user.save();
+        if (oldImage?.length) {
+            await this.cloudService.deleteAsset({ Key: oldImage });
+        }
+        return user.toJSON();
+    }
+    async profileCoverImages(files, user) {
+        const oldCovers = user.coverImage || [];
+        user.coverImage = await this.cloudService.uploadAssets({ files, path: `User/${user._id.toString()}/Profile/Cover` });
+        await user.save();
+        if (oldCovers?.length) {
+            await this.cloudService.deleteAssets({ Keys: oldCovers });
+        }
+        return user.toJSON();
+    }
+    async deleteUserFolder(user) {
+        await this.cloudService.deleteFolderByPrefix({ Prefix: `User/${user._id.toString()}` });
+        user.image = '';
+        user.coverImage = [];
+        await user.save();
+        return user.toJSON();
+    }
+    async preSignedURL({ ContentType, Originalname }, user) {
+        const { Key, url } = await this.cloudService.createPreSignedUploadAssetLink({ ContentType, Originalname, path: `User/${user._id.toString()}/Profile` });
+        return url;
     }
 }
 exports.UserService = UserService;

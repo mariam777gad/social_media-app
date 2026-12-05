@@ -18,3 +18,5 @@ __exportStar(require("./error.interface"), exports);
 __exportStar(require("./success.interface"), exports);
 __exportStar(require("./user.interface"), exports);
 __exportStar(require("./paginate.interface"), exports);
+__exportStar(require("./notification.interface"), exports);
+__exportStar(require("./follow.interface"), exports);

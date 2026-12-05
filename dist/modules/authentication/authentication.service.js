@@ -9,17 +9,19 @@ const email_1 = require("../../common/utils/email");
 const service_1 = require("./../../common/service");
 const config_js_1 = require("../../config.js");
 const google_auth_library_1 = require("google-auth-library");
-const objectId_js_1 = require("../../common/utils/objectId.js");
+const utils_1 = require("../../common/utils");
 class AuthenticationService {
     userRepository;
-    casheService;
+    cacheService;
     tokenService;
     client;
+    notificationFCMService;
     constructor() {
         this.userRepository = new repository_1.UserRepository();
-        this.casheService = service_1.cacheService;
+        this.cacheService = service_1.cacheService;
         this.tokenService = service_1.tokenService;
         this.client = new google_auth_library_1.OAuth2Client();
+        this.notificationFCMService = service_1.notificationFCMService;
     }
     async verifyGoogleAccount(idToken) {
         const ticket = await this.client.verifyIdToken({
@@ -61,22 +63,22 @@ class AuthenticationService {
     }
     async sendEmailOtp({ customKey, email, subject, expiresIn = 120, maxTrials = 3, blockInSeconds = 300, title }) {
         const key = customKey ?? (0, email_1.UserEmailKey)({ email, subject });
-        const existOtpTTL = await this.casheService.Ttl({ key });
+        const existOtpTTL = await this.cacheService.Ttl({ key });
         if (existOtpTTL > 0)
             throw new exception_1.ConflictException(`Please wait for ${existOtpTTL} seconds before requesting a new OTP.`);
-        const oldTrials = await this.casheService.Get({ key: (0, email_1.UserEmailTrialsKey)({ email, subject }) }) ?? 0;
+        const oldTrials = await this.cacheService.Get({ key: (0, email_1.UserEmailTrialsKey)({ email, subject }) }) ?? 0;
         if (oldTrials >= maxTrials) {
             throw new exception_1.TooManyRequestsException(`You have exceeded the maximum number of OTP requests. Please try again later.`);
         }
         const code = (0, email_1.createOtp)();
-        await this.casheService.Set({
+        await this.cacheService.Set({
             key,
             value: await (0, security_1.hash)(code.toString()),
             ttl: expiresIn
         });
-        const currentTrials = await this.casheService.IncrBy({ key: (0, email_1.UserEmailTrialsKey)({ email, subject }) });
+        const currentTrials = await this.cacheService.IncrBy({ key: (0, email_1.UserEmailTrialsKey)({ email, subject }) });
         if (currentTrials === 3) {
-            await this.casheService.Expire({ key: (0, email_1.UserEmailTrialsKey)({ email, subject }), ttl: blockInSeconds });
+            await this.cacheService.Expire({ key: (0, email_1.UserEmailTrialsKey)({ email, subject }), ttl: blockInSeconds });
         }
         email_1.emailEvent.emit('sendEmail', {
             recipients: { to: email },
@@ -92,10 +94,17 @@ class AuthenticationService {
         if (duplicateAccount)
             throw new exception_1.ConflictException('Email Already Exist');
         const account = await this.userRepository.createOne({
-            data: { email, password: await (0, security_1.hash)(password), userName, phone: await (0, security_1.encryption)(phone), DOB, gender }
+            data: {
+                userName,
+                email,
+                password,
+                phone,
+                DOB,
+                gender
+            }
         });
         await this.sendEmailOtp({ email, subject: enum_1.EmailSubjectEnum.CONFIRM_EMAIL });
-        return account;
+        return account.toJSON();
     }
     async confirmEmail({ email, otp }) {
         const account = await this.userRepository.findOne({
@@ -104,13 +113,12 @@ class AuthenticationService {
         });
         if (!account)
             throw new exception_1.NotFoundException('Invalid account');
-        const hashOtp = await this.casheService.Get({ key: (0, email_1.UserEmailKey)({ email, subject: enum_1.EmailSubjectEnum.CONFIRM_EMAIL }) });
+        const hashOtp = await this.cacheService.Get({ key: (0, email_1.UserEmailKey)({ email, subject: enum_1.EmailSubjectEnum.CONFIRM_EMAIL }) });
         if (!hashOtp || !await (0, security_1.compare)(otp, hashOtp))
             throw new exception_1.BadRequestException('Invalid OTP');
         account.confirmEmail = new Date();
         await account.save();
-        await this.casheService.Del({ key: await this.casheService.Keys({ prefix: (0, email_1.UserEmailKey)({ email, subject: enum_1.EmailSubjectEnum.CONFIRM_EMAIL }) }) });
-        return;
+        await this.cacheService.Del({ key: await this.cacheService.Keys({ prefix: (0, email_1.UserEmailKey)({ email, subject: enum_1.EmailSubjectEnum.CONFIRM_EMAIL }) }) });
     }
     async reSendConfirmEmail({ email }) {
         const account = await this.userRepository.findOne({
@@ -139,23 +147,32 @@ class AuthenticationService {
         });
         if (!account)
             throw new exception_1.NotFoundException('Invalid account');
-        const hashOtp = await this.casheService.Get({ key: (0, email_1.UserEmailKey)({ email, subject: enum_1.EmailSubjectEnum.FORGET_PASSWORD }) });
+        const hashOtp = await this.cacheService.Get({ key: (0, email_1.UserEmailKey)({ email, subject: enum_1.EmailSubjectEnum.FORGET_PASSWORD }) });
         if (!hashOtp || !await (0, security_1.compare)(otp, hashOtp))
             throw new exception_1.BadRequestException('Invalid OTP');
         return account;
     }
     async reSetForgetPassword({ email, otp, password }) {
         const account = await this.verifyForgetPassword({ email, otp });
-        account.password = await (0, security_1.hash)(password);
+        account.password = password;
         account.changeCredentialTime = new Date();
         await account.save();
-        const result = await Promise.all([
-            this.casheService.Keys({ prefix: (0, email_1.UserEmailKey)({ email, subject: enum_1.EmailSubjectEnum.FORGET_PASSWORD }) }),
+        const [otpKeys, revokedKeys] = await Promise.all([
+            this.cacheService.Keys({
+                prefix: (0, email_1.UserEmailKey)({ email, subject: enum_1.EmailSubjectEnum.FORGET_PASSWORD }),
+            }),
+            this.cacheService.Keys({
+                prefix: this.tokenService.userBaseRevokedTokenId({ userId: account._id }),
+            }),
         ]);
-        await this.casheService.Del({ key: [...result[0]] });
+        const keysToDelete = [...(otpKeys ?? []), ...(revokedKeys ?? [])];
+        if (keysToDelete.length > 0) {
+            await this.cacheService.Del({ key: keysToDelete });
+        }
+        await this.notificationFCMService.removeFCMUser({ userId: account._id });
         return;
     }
-    async login({ email, password }, issuer) {
+    async login({ email, password, FCM }, issuer) {
         const account = await this.userRepository.findOne({
             filter: {
                 email,
@@ -170,26 +187,43 @@ class AuthenticationService {
         if (!match)
             throw new exception_1.NotFoundException('Invalid Email Or Password');
         account.phone = await (0, security_1.decryption)(account.phone);
+        await this.notificationFCMService.sendNotifications({
+            tokens: await this.notificationFCMService.getFCMs({ userId: account._id }),
+            notification: {
+                title: 'Login ',
+                body: " new login"
+            }
+        });
+        if (FCM) {
+            await this.notificationFCMService.sAdd({ userId: account._id, FCM });
+        }
         return await this.tokenService.createTokenCredentials({ user: account, issuer });
     }
-    async routateToken(payload, user, issuer) {
+    async routateToken(payload, user, issuer, { FCM }) {
         const AccessExpiresIn = (payload.iat + config_js_1.ACCESS_TOKEN_EXPIRES_IN) * 1000;
         const CurrentTime = Date.now() + (30 * 60000);
         if (CurrentTime < AccessExpiresIn)
             throw new exception_1.ConflictException('WE can not create new access credential while the current access token is still in valid duration');
         const data = await this.tokenService.createTokenCredentials({ user, issuer });
         await this.tokenService.createRevokedToken({ payload });
+        if (FCM) {
+            await this.notificationFCMService.sRem({ userId: user._id, FCM });
+        }
         return data;
     }
-    async logOut(payload, user, { action = enum_1.LogOutEnum.DEVICE }) {
+    async logOut(payload, user, { action = enum_1.LogOutEnum.DEVICE, FCM }) {
         switch (action) {
             case enum_1.LogOutEnum.ALL:
                 user.changeCredentialTime = new Date();
                 await user.save();
-                await this.casheService.Del({ key: await this.casheService.Keys({ prefix: this.tokenService.userBaseRevokedTokenId({ userId: (0, objectId_js_1.toObjectId)(payload.sub) }) }) });
+                await this.cacheService.Del({ key: await this.cacheService.Keys({ prefix: this.tokenService.userBaseRevokedTokenId({ userId: (0, utils_1.toObjectId)(payload.sub) }) }) });
+                await this.notificationFCMService.removeFCMUser({ userId: (0, utils_1.toObjectId)(payload.sub) });
                 break;
             default:
                 await this.tokenService.createRevokedToken({ payload });
+                if (FCM) {
+                    await this.notificationFCMService.sRem({ userId: (0, utils_1.toObjectId)(payload.sub), FCM: FCM });
+                }
                 break;
         }
         return;
