@@ -64,11 +64,7 @@ const UserSchema = new mongoose_1.default.Schema({
         type: Boolean,
         default: false
     },
-    followers: [{
-            type: mongoose_1.default.Schema.Types.ObjectId,
-            ref: 'User'
-        }],
-    following: [{
+    friends: [{
             type: mongoose_1.default.Schema.Types.ObjectId,
             ref: 'User'
         }],
@@ -77,6 +73,10 @@ const UserSchema = new mongoose_1.default.Schema({
         enum: enum_1.AccountStatusEnum,
         default: enum_1.AccountStatusEnum.ACTIVE
     },
+    blockedUsers: [{
+            type: mongoose_1.default.Schema.Types.ObjectId,
+            ref: 'User'
+        }],
     changeStatusAt: Date
 }, {
     collection: 'SOCIAL_APP_USERS',

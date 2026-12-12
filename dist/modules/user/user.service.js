@@ -8,11 +8,13 @@ const service_1 = require("../../common/service");
 const utils_1 = require("../../common/utils");
 class UserService {
     userRepository;
+    followRepository;
     casheService;
     tokenService;
     cloudService;
     constructor() {
         this.userRepository = new repository_1.UserRepository();
+        this.followRepository = new repository_1.FollowRepository();
         this.casheService = service_1.cacheService;
         this.tokenService = service_1.tokenService;
         this.cloudService = service_1.cloudService;
@@ -72,16 +74,28 @@ class UserService {
         });
     }
     async getSuggestion(user) {
-        const following = [...(user.following ?? []), user._id];
+        const follows = await this.followRepository.find({
+            filter: {
+                follower_id: user._id,
+            },
+            projection: "following_id",
+        });
+        const userFollowing = follows.map((follow) => follow.following_id);
         return await this.userRepository.paginate({
             filter: {
-                _id: { $nin: following },
-                confirmEmail: { $exists: true },
+                _id: {
+                    $nin: [user._id, ...userFollowing],
+                },
+                confirmEmail: {
+                    $exists: true,
+                },
             },
             page: 1,
             limit: 5,
             options: {
-                sort: { createdAt: -1 },
+                sort: {
+                    createdAt: -1,
+                },
             },
         });
     }

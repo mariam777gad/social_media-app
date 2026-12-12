@@ -1,0 +1,339 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.commentService = exports.CommentService = void 0;
+const exception_1 = require("../../common/exception");
+const repository_1 = require("../../common/repository");
+const service_1 = require("../../common/service");
+const email_1 = require("../../common/utils/email");
+const post_service_js_1 = __importDefault(require("../post/post.service.js"));
+const utils_1 = require("../../common/utils");
+class CommentService {
+    userRepository;
+    followRepository;
+    postRepository;
+    commentRepository;
+    casheService;
+    tokenService;
+    cloudService;
+    notificationFCMService;
+    postService;
+    constructor() {
+        this.userRepository = new repository_1.UserRepository();
+        this.followRepository = new repository_1.FollowRepository();
+        this.postRepository = new repository_1.PostRepository();
+        this.commentRepository = new repository_1.CommentRepository();
+        this.casheService = service_1.cacheService;
+        this.tokenService = service_1.tokenService;
+        this.cloudService = service_1.cloudService;
+        this.notificationFCMService = service_1.notificationFCMService;
+        this.postService = post_service_js_1.default;
+    }
+    async createComment(user, { postId }, { content, mentions }, files) {
+        const post = await this.postService.getPost(postId, user);
+        const folderId = (0, email_1.createOtp)();
+        let attachments = [];
+        if (mentions?.length && ((await this.userRepository.find({ filter: { _id: { $in: mentions } } })).length != mentions?.length)) {
+            throw new exception_1.NotFoundException(" some mention not found");
+        }
+        if (files?.length) {
+            attachments = await this.cloudService.uploadAssets({ files, path: `Post/${post.folderId}/Comments${folderId}` });
+        }
+        const comment = await this.commentRepository.createOne({
+            data: {
+                postId,
+                folderId,
+                attachments,
+                content,
+                createdBy: user._id,
+                mentions,
+            }
+        });
+        if (mentions?.length) {
+            await Promise.allSettled(mentions.map(async (id) => {
+                const tokens = await this.notificationFCMService.getFCMs({ userId: id });
+                if (!tokens.length) {
+                    return;
+                }
+                await this.notificationFCMService.sendNotifications({
+                    tokens,
+                    notification: {
+                        title: 'New Mention for you',
+                        body: `${user._id} mentions you in comment of post ${post._id}`
+                    }
+                });
+            }));
+        }
+        return comment.toJSON();
+    }
+    async replyComment(user, { postId, commentId }, { content, mentions }, files) {
+        const comment = await this.commentRepository.findOne({
+            filter: { _id: commentId, postId },
+            options: {
+                populate: [{ path: "postId", match: { ...this.postService.getPrivcy(user) } }]
+            }
+        });
+        if (!comment?.postId) {
+            throw new exception_1.NotFoundException(" Invalid Comment");
+        }
+        const post = await this.postService.getPost(postId, user);
+        const folderId = (0, email_1.createOtp)();
+        let attachments = [];
+        if (mentions?.length && ((await this.userRepository.find({ filter: { _id: { $in: mentions } } })).length != mentions?.length)) {
+            throw new exception_1.NotFoundException(" some mention not found");
+        }
+        if (files?.length) {
+            attachments = await this.cloudService.uploadAssets({ files, path: `Post/${postId.toString()}/Comments${comment.folderId}` });
+        }
+        const reply = await this.commentRepository.createOne({
+            data: {
+                postId,
+                commentId,
+                folderId,
+                attachments,
+                content,
+                createdBy: user._id,
+                mentions,
+            }
+        });
+        if (mentions?.length) {
+            await Promise.allSettled(mentions.map(async (id) => {
+                const tokens = await this.notificationFCMService.getFCMs({ userId: id });
+                if (!tokens.length) {
+                    return;
+                }
+                await this.notificationFCMService.sendNotifications({
+                    tokens,
+                    notification: {
+                        title: 'New Mention for you',
+                        body: `${user._id} mentions you in comment of post ${post._id}`
+                    }
+                });
+            }));
+        }
+        return reply.toJSON();
+    }
+    async listComments(user, { postId }, { limit, page }) {
+        await this.postService.getPost(postId, user);
+        return await this.commentRepository.paginate({
+            filter: { postId, commentId: { $exists: false } },
+            limit,
+            page,
+            options: {
+                populate: [{
+                        path: "replies",
+                        populate: [{ path: "replies" }]
+                    }]
+            }
+        });
+    }
+    async updateComment(user, { postId, commentId }, { content, mentions = [], removeAttachments = [], removeMentions = [] }, files = []) {
+        if (mentions?.length && ((await this.userRepository.find({ filter: { _id: { $in: mentions } } })).length != mentions?.length)) {
+            throw new exception_1.NotFoundException(" some mention not found");
+        }
+        const post = await this.postService.getPost(postId, user);
+        const comment = await this.commentRepository.findOne({ filter: { _id: commentId, postId, createdBy: user._id } });
+        if (!comment) {
+            throw new exception_1.NotFoundException(" Invalid Comment");
+        }
+        removeAttachments = removeAttachments.filter(ele => comment.attachments.includes(ele));
+        const commentAttachmentsLength = comment.attachments.length + files.length - removeAttachments.length;
+        if (commentAttachmentsLength > 3) {
+            throw new exception_1.BadRequestException('Can not exceed than 3 files');
+        }
+        const commentContent = content ?? comment.content;
+        if (!commentContent.length && commentAttachmentsLength < 1) {
+            throw new exception_1.BadRequestException('Comment is empty and it must has content');
+        }
+        let newAttachments = [];
+        if (files.length) {
+            newAttachments = await this.cloudService.uploadAssets({ files, path: `Post/${post.folderId}/Comments/${comment.folderId}` });
+        }
+        const updateComment = await this.commentRepository.findOneAndUpdate({
+            filter: {
+                _id: commentId,
+                postId,
+                createdBy: user._id,
+                $expr: {
+                    $lte: [
+                        {
+                            $size: {
+                                $setUnion: [
+                                    {
+                                        $setDifference: [
+                                            "$attachments",
+                                            removeAttachments
+                                        ]
+                                    },
+                                    newAttachments
+                                ]
+                            }
+                        },
+                        3
+                    ]
+                }
+            },
+            update: [
+                {
+                    $set: {
+                        content: commentContent,
+                        mentions: {
+                            $setUnion: [
+                                {
+                                    $setDifference: [
+                                        "$mentions",
+                                        removeMentions.map(ele => (0, utils_1.toObjectId)(ele))
+                                    ]
+                                },
+                                mentions.map(ele => (0, utils_1.toObjectId)(ele))
+                            ]
+                        },
+                        attachments: {
+                            $setUnion: [
+                                {
+                                    $setDifference: [
+                                        "$attachments",
+                                        removeAttachments
+                                    ]
+                                },
+                                newAttachments
+                            ]
+                        }
+                    }
+                }
+            ]
+        });
+        if (!updateComment) {
+            if (newAttachments?.length) {
+                await this.cloudService.deleteAssets({ Keys: newAttachments });
+            }
+            throw new exception_1.NotFoundException('Invalid comment');
+        }
+        if (removeAttachments?.length) {
+            await this.cloudService.deleteAssets({ Keys: removeAttachments });
+        }
+        return updateComment.toJSON();
+    }
+    async react({ postId, commentId }, { emoji }, user) {
+        await this.postService.getPost(postId, user);
+        const comment = await this.commentRepository.findOneAndUpdate({
+            filter: {
+                _id: commentId,
+                postId
+            },
+            update: [
+                {
+                    $set: {
+                        reactions: {
+                            $let: {
+                                vars: {
+                                    userReactions: {
+                                        $filter: {
+                                            input: "$reactions",
+                                            as: "item",
+                                            cond: { $eq: ["$$item.createdBy", user._id] }
+                                        }
+                                    }
+                                },
+                                in: {
+                                    $cond: [
+                                        { $gt: [{ $size: "$$userReactions" }, 0] },
+                                        {
+                                            $cond: [
+                                                { $eq: [{ $first: "$$userReactions.emoji" }, emoji] },
+                                                {
+                                                    $filter: {
+                                                        input: "$reactions",
+                                                        as: "item",
+                                                        cond: { $ne: ["$$item.createdBy", user._id] }
+                                                    }
+                                                },
+                                                {
+                                                    $map: {
+                                                        input: "$reactions",
+                                                        as: "item",
+                                                        in: {
+                                                            $cond: [
+                                                                { $eq: ["$$item.createdBy", user._id] },
+                                                                {
+                                                                    $mergeObjects: [
+                                                                        "$$item",
+                                                                        {
+                                                                            emoji,
+                                                                            updatedAt: "$$NOW"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "$$item"
+                                                            ]
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            $concatArrays: [
+                                                "$reactions",
+                                                [
+                                                    {
+                                                        createdBy: user._id,
+                                                        emoji,
+                                                        updatedAt: "$$NOW",
+                                                        createdAt: "$$NOW"
+                                                    }
+                                                ]
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        });
+        if (!comment) {
+            throw new exception_1.NotFoundException("Invalid comment Id !!!");
+        }
+        return comment.toJSON();
+    }
+    async getCommentById({ commentId, postId }, user) {
+        const post = await this.postService.getPost(postId, user);
+        const comment = await this.commentRepository.findOne({
+            filter: {
+                _id: commentId,
+                postId,
+            },
+            options: {
+                populate: [{ path: "replies", populate: [{ path: "replies" }] }]
+            }
+        });
+        if (!comment) {
+            throw new exception_1.NotFoundException(" Ivalid Comment Id");
+        }
+        return comment.toJSON();
+    }
+    async deleteComment({ postId, commentId }, user) {
+        await this.postService.getPost(postId, user);
+        const comment = await this.commentRepository.findOneAndDelete({
+            filter: { _id: commentId, postId, createdBy: user._id }
+        });
+        if (!comment) {
+            throw new exception_1.NotFoundException(" Invalid Comment Id");
+        }
+        const Keys = [...comment.attachments];
+        const replies = await this.commentRepository.find({ filter: { commentId } });
+        for (const reply of replies) {
+            Keys.push(...reply.attachments);
+        }
+        await Promise.allSettled([
+            this.commentRepository.deleteMany({ filter: { commentId } }),
+            Keys?.length ?? this.cloudService.deleteAssets({ Keys })
+        ]);
+        return 'Post Deleted Successfully';
+    }
+}
+exports.CommentService = CommentService;
+exports.commentService = new CommentService();

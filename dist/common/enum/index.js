@@ -20,3 +20,5 @@ __exportStar(require("./email.enum"), exports);
 __exportStar(require("./multer.enum"), exports);
 __exportStar(require("./notification.enum"), exports);
 __exportStar(require("./follow.enum"), exports);
+__exportStar(require("./friend.enum"), exports);
+__exportStar(require("./post.enum"), exports);

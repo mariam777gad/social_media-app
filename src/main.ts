@@ -1,5 +1,5 @@
 import express from "express";
-import { AuthenticationController, NotificationController, UserController, FollowController } from "./modules";
+import { AuthenticationController, NotificationController, UserController, FollowController, FriendController, PostController, CommentController } from "./modules";
 import { globalErrorHandler } from "./middleware";
 import { ORIGIN, PORT } from "./config";
 import { bootstrapDB } from "./DB/connection.db";
@@ -64,9 +64,9 @@ app.use("/auth", AuthenticationController)
 app.use("/user", UserController)
 app.use("/notification", NotificationController)
 app.use("/follow", FollowController)
-
-
-
+app.use("/friend", FriendController)
+app.use("/post", PostController)
+app.use("/comment", CommentController)
 
 app.use(globalErrorHandler)
 

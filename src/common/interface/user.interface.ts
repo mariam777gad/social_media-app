@@ -23,9 +23,9 @@ export interface IUser {
     createdAt?: string;
     updatedAt?: string;
     isPrivate?: boolean;
-    followers?: UserId[];
-    following?: UserId[];
-    status:AccountStatusEnum;
-    changeStatusAt:Date
+    friends?: UserId[] | IUser[];
+    status: AccountStatusEnum;
+    blockedUsers?: UserId[] | IUser[];
+    changeStatusAt: Date
 }
 

@@ -10,6 +10,8 @@ const validation = (schema) => {
             body: req.body,
             query: req.query,
             params: req.params,
+            file: req.file,
+            files: req.files
         });
         if (!validationResult.success) {
             throw new exception_1.BadRequestException('validation Error', validationResult.error.issues);

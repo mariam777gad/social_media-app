@@ -2,7 +2,7 @@ import { FollowStatusEnum, NotificationTypeEnum } from "../../common/enum"
 import { BadRequestException, ConflictException, ForbiddenException, NotFoundException } from "../../common/exception"
 import { IFollow, IPaginate } from "../../common/interface"
 import { FollowRepository, UserRepository } from "../../common/repository"
-import { cacheService, CacheService, cloudService, CloudService, tokenService, TokenService } from "../../common/service"
+import { cacheService, CacheService, cloudService, CloudService, notificationFCMService, NotificationFCMService, tokenService, TokenService } from "../../common/service"
 import { toObjectId } from "../../common/utils"
 import { HUser } from "../../DB/model"
 import notificationService, { NotificationService } from "../notification/notification.service"
@@ -14,6 +14,8 @@ export class FollowService {
     private readonly casheService: CacheService
     private readonly tokenService: TokenService
     private readonly cloudService: CloudService
+    private notificationFCMService: NotificationFCMService
+
     constructor() {
         this.userRepository = new UserRepository()
         this.followRepository = new FollowRepository()
@@ -21,6 +23,8 @@ export class FollowService {
         this.casheService = cacheService
         this.tokenService = tokenService
         this.cloudService = cloudService
+        this.notificationFCMService = notificationFCMService
+
     }
 
     async followUser(user: HUser, { followingId }: { followingId: string }): Promise<{ message: string; follow: IFollow }> {
@@ -60,11 +64,22 @@ export class FollowService {
             }
         });
 
-        await this.notificationService.createNotification({
-            recipient_id: followingId,
-            type: status === FollowStatusEnum.PENDING ? NotificationTypeEnum.FRIEND_REQUEST : NotificationTypeEnum.FOLLOW,
-            target_id: follow.id
-        }, user);
+        await Promise.allSettled([
+
+            this.notificationService.createNotification({
+                recipient_id: followingId,
+                type: status === FollowStatusEnum.PENDING ? NotificationTypeEnum.FRIEND_REQUEST : NotificationTypeEnum.FOLLOW,
+                target_id: follow.id
+            }, user),
+
+            this.notificationFCMService.sendNotifications({
+                tokens: await this.notificationFCMService.getFCMs({ userId: followingUser._id.toString() }),
+                notification: {
+                    title: 'Follow Notifiction ',
+                    body: `${user._id} starts following you`
+                }
+            })
+        ])
 
         return {
             message: status === FollowStatusEnum.PENDING ? "Follow request sent successfully" : "User followed successfully",
@@ -123,11 +138,23 @@ export class FollowService {
                 "follow request not found"
             );
         }
-        await this.notificationService.createNotification({
-            recipient_id: (follow.follower_id).toString(),
-            type: NotificationTypeEnum.FRIEND_REQUEST,
-            target_id: follow.id
-        }, user);
+
+        await Promise.allSettled([
+
+            this.notificationService.createNotification({
+                recipient_id: (follow.follower_id).toString(),
+                type: NotificationTypeEnum.FRIEND_REQUEST,
+                target_id: follow.id
+            }, user),
+
+            this.notificationFCMService.sendNotifications({
+                tokens: await this.notificationFCMService.getFCMs({ userId: follow.follower_id.toString() }),
+                notification: {
+                    title: 'Follow Notifiction ',
+                    body: `${user._id} accept your following request`
+                }
+            })
+        ])
 
         return "Follow request accepted successfully"
 

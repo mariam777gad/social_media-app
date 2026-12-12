@@ -103,14 +103,14 @@ exports.GeneralValidationFields = {
     id: (lang) => zod.string().refine((data) => {
         return mongoose_1.default.Types.ObjectId.isValid(data);
     }, { message: "invalid receiver Id" }),
-    file: (lang) => zod.strictObject({
+    file: (lang) => zod.object({
         fieldname: zod.string(),
         originalname: zod.string(),
         encoding: zod.string(),
         mimetype: zod.string(),
         buffer: zod.instanceof(Buffer),
         size: zod.number(),
-        path: zod.string()
+        path: zod.string().optional(),
     }),
     isPrivate: zod.boolean(),
     matchedFields,

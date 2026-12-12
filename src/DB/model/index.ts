@@ -1,3 +1,6 @@
 export * from "./user.model"
 export * from "./notification.model"
 export * from "./follow.model"
+export * from "./friendrequset.model"
+export * from "./post.model"
+export * from "./comment.model"

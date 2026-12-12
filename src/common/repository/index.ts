@@ -1,3 +1,6 @@
 export * from './user.repository'
 export * from './notification.repository'
 export * from './follow.repository'
+export * from './friendrequest.repository'
+export * from './post.repository'
+export * from './comment.repository'

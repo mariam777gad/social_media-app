@@ -27,7 +27,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"userName\": \"mariaaa gad\",\r\n    \"email\":  \"mariamgad7777@gmail.com\",\r\n    \"password\": \"Mariam78@@1\",\r\n    \"confirmPassword\": \"Mariam78@@1\",\r\n    \"phone\": \"+201029651324\",\r\n    \"DOB\": \"2000-01-01\",\r\n    \"gender\": 1,\r\n    \"role\": 0,\r\n    \"provider\": 0,\r\n    \"isTwoFactorEnabled\":false\r\n}",
+              "raw": "{\r\n    \"userName\": \"mariaaa gad\",\r\n    \"email\":  \"mariamgad777777@gmail.com\",\r\n    \"password\": \"Mariam78@@1\",\r\n    \"confirmPassword\": \"Mariam78@@1\",\r\n    \"phone\": \"+201029651324\",\r\n    \"DOB\": \"2000-01-01\",\r\n    \"gender\": 1,\r\n    \"role\": 0,\r\n    \"provider\": 0,\r\n    \"isTwoFactorEnabled\":false\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -85,7 +85,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"email\": \"mariammgad77@gmail.com\",\r\n    \"password\": \"Mariam78@@1\",\r\n    \"FCM\": \"d0cUN8WqGm-FAlya1GHlp9:APA91bGkBYKlF209rTMempndMM5S5r_XAM_WdQnfhGtLsB18FzBk9CIuwQJ8FiHxL8rdzdonzA_MlfANd-cpYZasJ-qy1_OnXRxdelmTfqTBE9Y3blFVsuA\"\r\n}",
+              "raw": "{\r\n    \"email\": \"mariamgad7777@gmail.com\",\r\n    \"password\": \"Mariam78@@1\",\r\n    \"FCM\": \"d0cUN8WqGm-FAlya1GHlp9:APA91bGkBYKlF209rTMempndMM5S5r_XAM_WdQnfhGtLsB18FzBk9CIuwQJ8FiHxL8rdzdonzA_MlfANd-cpYZasJ-qy1_OnXRxdelmTfqTBE9Y3blFVsuA\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -124,7 +124,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"email\": \"mariamgad7777@gmail.com\",\r\n    \"otp\": \"615098\"\r\n}",
+              "raw": "{\r\n    \"email\": \"mariamgad777777@gmail.com\",\r\n    \"otp\": \"556616\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1369,6 +1369,1028 @@
                   "key": "followId",
                   "value": "6b14692ec11010a09c39a502"
                 }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "friend",
+      "item": [
+        {
+          "name": "friend request",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"receiverId\": \"6b1452ee258d2e7e36a3fad7\",\r\n    \"note\": \"hey it is mariam\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/friend/friend-request",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "friend",
+                "friend-request"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "accept friend request",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"receiverId\": \"\",\r\n    \"note\": \"\",\r\n    \"status\": 0\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/friend/accept-friend-request/{{friendRequestId}}",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "friend",
+                "accept-friend-request",
+                "{{friendRequestId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "cancel friend request",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/friend/cancel-friend-request/{{friendRequestId}}",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "friend",
+                "cancel-friend-request",
+                "{{friendRequestId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "unfriend",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/friend/unfriend/{{receiverId}}",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "friend",
+                "unfriend",
+                "{{receiverId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "block",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/friend/block-user/:receiverId'",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "friend",
+                "block-user",
+                ":receiverId'"
+              ],
+              "variable": [
+                {
+                  "key": "receiverId'",
+                  "value": "6b1452ee258d2e7e36a3fad7"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "unblock",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/friend/unblock-user/{{receiverId}}",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "friend",
+                "unblock-user",
+                "{{receiverId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "my friends",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/friend/my-friends",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "friend",
+                "my-friends"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "post",
+      "item": [
+        {
+          "name": "create post",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "attachments",
+                  "type": "file",
+                  "src": [
+                    "/D:/Deci/images/الختام.png"
+                  ]
+                },
+                {
+                  "key": "content",
+                  "value": "hello mariam",
+                  "type": "text"
+                },
+                {
+                  "key": "mentions[0]",
+                  "value": "6b1452ee258d2e7e36a3fad7",
+                  "type": "text"
+                },
+                {
+                  "key": "allowShare",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "privacy",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "mentions[1]",
+                  "value": "6b1452b8258d2e7e36a3fad6",
+                  "type": "text",
+                  "disabled": true
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/post/create-post",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "post",
+                "create-post"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update post",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "attachments",
+                  "type": "file",
+                  "src": [
+                    "/D:/New folder/KINGSTON/react/eng-mahmoudhesham/typescript/TS/TS.png",
+                    "/D:/New folder/KINGSTON/react/eng-mahmoudhesham/typescript/TS/TS.png"
+                  ]
+                },
+                {
+                  "key": "content",
+                  "value": "hiiiiii",
+                  "type": "text"
+                },
+                {
+                  "key": "mentions[0]",
+                  "value": "6b1452b8258d2e7e36a3fad6",
+                  "type": "text",
+                  "disabled": true
+                },
+                {
+                  "key": "allowShare",
+                  "value": "false",
+                  "type": "text"
+                },
+                {
+                  "key": "privacy",
+                  "value": "3",
+                  "type": "text",
+                  "disabled": true
+                },
+                {
+                  "key": "mentions[1]",
+                  "value": "6b1452b8258d2e7e36a3fad6",
+                  "type": "text",
+                  "disabled": true
+                },
+                {
+                  "key": "removeAttachments[0]",
+                  "value": "SOCIAL_MEDIA_APP/Post/357074/555ad4c7-b092-45b5-825e-8b89de0b347f_TS.png",
+                  "type": "text",
+                  "disabled": true
+                },
+                {
+                  "key": "removeMentions[0]",
+                  "value": "6b1452b8258d2e7e36a3fad6",
+                  "type": "text",
+                  "disabled": true
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/post/update-post/{{postId}}",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "post",
+                "update-post",
+                "{{postId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "all post",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/post?limit=5&page=1",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "post"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get post by id",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/post/{{postId}}",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "post",
+                "{{postId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "change post react",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"emoji\":1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/post/change-react/{{postId}}",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "post",
+                "change-react",
+                "{{postId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "post reaction",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"emoji\":1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/post/react/{{postId}}",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "post",
+                "react",
+                "{{postId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "remove post react",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"emoji\": 1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/post/remove-react/{{postId}}",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "post",
+                "remove-react",
+                "{{postId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete post",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/post/{{postId}}",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "post",
+                "{{postId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "comment",
+      "item": [
+        {
+          "name": "create comment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "attachments",
+                  "type": "file",
+                  "src": [
+                    "/D:/New folder/KINGSTON/react/eng-mahmoudhesham/typescript/TS/TS.png"
+                  ]
+                },
+                {
+                  "key": "content",
+                  "value": "how you doing",
+                  "type": "text"
+                },
+                {
+                  "key": "mentions[0]",
+                  "value": "6b1452b8258d2e7e36a3fad6",
+                  "type": "text"
+                },
+                {
+                  "key": "mentions[1]",
+                  "value": "",
+                  "type": "text",
+                  "disabled": true
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/comment/create-comment/{{postId}}",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "comment",
+                "create-comment",
+                "{{postId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "reply comment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "attachments",
+                  "type": "file",
+                  "src": [
+                    "/D:/New folder/KINGSTON/react/eng-mahmoudhesham/typescript/TS/TS.png"
+                  ]
+                },
+                {
+                  "key": "content",
+                  "value": "first reply",
+                  "type": "text"
+                },
+                {
+                  "key": "mentions[0]",
+                  "value": "6b1452b8258d2e7e36a3fad6",
+                  "type": "text"
+                },
+                {
+                  "key": "mentions[1]",
+                  "value": "",
+                  "type": "text",
+                  "disabled": true
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/comment/reply-comment/{{postId}}/{{commentId}}",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "comment",
+                "reply-comment",
+                "{{postId}}",
+                "{{commentId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "all comments",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/comment/{{postId}}?limit=5&page=1",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "comment",
+                "{{postId}}"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update comment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "attachments",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "content",
+                  "value": "hiiiiii  update 2",
+                  "type": "text"
+                },
+                {
+                  "key": "mentions[0]",
+                  "value": "6b1452ee258d2e7e36a3fad7",
+                  "type": "text"
+                },
+                {
+                  "key": "mentions[1]",
+                  "value": "6b1452b8258d2e7e36a3fad6",
+                  "type": "text",
+                  "disabled": true
+                },
+                {
+                  "key": "removeAttachments[0]",
+                  "value": "SOCIAL_MEDIA_APP/Post/397415/Comments/945483/1b5fc4e9-8010-4ded-86aa-7c888183f750_TS.png",
+                  "type": "text"
+                },
+                {
+                  "key": "removeMentions[0]",
+                  "value": "6b1452b8258d2e7e36a3fad6",
+                  "type": "text",
+                  "disabled": true
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/comment/update-comment/{{postId}}/{{commentId}}",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "comment",
+                "update-comment",
+                "{{postId}}",
+                "{{commentId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "comment reaction",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"emoji\": 2\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/comment/react/{{postId}}/{{commentId}}",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "comment",
+                "react",
+                "{{postId}}",
+                "{{commentId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete comment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/comment/{{postId}}/{{commentId}}",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "comment",
+                "{{postId}}",
+                "{{commentId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get  comment by id",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/comment/{{postId}}/{{commentId}}",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "comment",
+                "{{postId}}",
+                "{{commentId}}"
               ]
             }
           },

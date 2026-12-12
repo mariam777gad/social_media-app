@@ -56,4 +56,7 @@ app.use("/auth", modules_1.AuthenticationController);
 app.use("/user", modules_1.UserController);
 app.use("/notification", modules_1.NotificationController);
 app.use("/follow", modules_1.FollowController);
+app.use("/friend", modules_1.FriendController);
+app.use("/post", modules_1.PostController);
+app.use("/comment", modules_1.CommentController);
 app.use(middleware_1.globalErrorHandler);

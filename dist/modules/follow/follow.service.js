@@ -17,6 +17,7 @@ class FollowService {
     casheService;
     tokenService;
     cloudService;
+    notificationFCMService;
     constructor() {
         this.userRepository = new repository_1.UserRepository();
         this.followRepository = new repository_1.FollowRepository();
@@ -24,6 +25,7 @@ class FollowService {
         this.casheService = service_1.cacheService;
         this.tokenService = service_1.tokenService;
         this.cloudService = service_1.cloudService;
+        this.notificationFCMService = service_1.notificationFCMService;
     }
     async followUser(user, { followingId }) {
         if (user._id.toString() === followingId.toString()) {
@@ -54,11 +56,20 @@ class FollowService {
                 status
             }
         });
-        await this.notificationService.createNotification({
-            recipient_id: followingId,
-            type: status === enum_1.FollowStatusEnum.PENDING ? enum_1.NotificationTypeEnum.FRIEND_REQUEST : enum_1.NotificationTypeEnum.FOLLOW,
-            target_id: follow.id
-        }, user);
+        await Promise.allSettled([
+            this.notificationService.createNotification({
+                recipient_id: followingId,
+                type: status === enum_1.FollowStatusEnum.PENDING ? enum_1.NotificationTypeEnum.FRIEND_REQUEST : enum_1.NotificationTypeEnum.FOLLOW,
+                target_id: follow.id
+            }, user),
+            this.notificationFCMService.sendNotifications({
+                tokens: await this.notificationFCMService.getFCMs({ userId: followingUser._id.toString() }),
+                notification: {
+                    title: 'Follow Notifiction ',
+                    body: `${user._id} starts following you`
+                }
+            })
+        ]);
         return {
             message: status === enum_1.FollowStatusEnum.PENDING ? "Follow request sent successfully" : "User followed successfully",
             follow
@@ -103,11 +114,20 @@ class FollowService {
         if (!follow) {
             throw new exception_1.NotFoundException("follow request not found");
         }
-        await this.notificationService.createNotification({
-            recipient_id: (follow.follower_id).toString(),
-            type: enum_1.NotificationTypeEnum.FRIEND_REQUEST,
-            target_id: follow.id
-        }, user);
+        await Promise.allSettled([
+            this.notificationService.createNotification({
+                recipient_id: (follow.follower_id).toString(),
+                type: enum_1.NotificationTypeEnum.FRIEND_REQUEST,
+                target_id: follow.id
+            }, user),
+            this.notificationFCMService.sendNotifications({
+                tokens: await this.notificationFCMService.getFCMs({ userId: follow.follower_id.toString() }),
+                notification: {
+                    title: 'Follow Notifiction ',
+                    body: `${user._id} accept your following request`
+                }
+            })
+        ]);
         return "Follow request accepted successfully";
     }
     async getMyFollowing(user) {

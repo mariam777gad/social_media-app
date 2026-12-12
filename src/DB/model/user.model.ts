@@ -60,11 +60,7 @@ const UserSchema = new mongoose.Schema<IUser>({
         type: Boolean,
         default: false
     },
-    followers: [{
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'User'
-    }],
-    following: [{
+    friends: [{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User'
     }],
@@ -73,6 +69,10 @@ const UserSchema = new mongoose.Schema<IUser>({
         enum: AccountStatusEnum,
         default: AccountStatusEnum.ACTIVE
     },
+    blockedUsers: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User' 
+    }],
     changeStatusAt: Date
 
 }, {

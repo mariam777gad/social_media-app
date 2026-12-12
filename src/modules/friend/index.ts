@@ -1,0 +1,1 @@
+export { default as FriendController } from "./friend.controller.js";

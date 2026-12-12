@@ -1,6 +1,6 @@
-import { ConflictException, NotFoundException } from "../../common/exception"
+import { NotFoundException } from "../../common/exception"
 import { IPaginate, IUser } from "../../common/interface"
-import { UserRepository } from "../../common/repository"
+import { FollowRepository, UserRepository } from "../../common/repository"
 import { encryption } from "../../common/security"
 import { cacheService, CacheService, cloudService, CloudService, tokenService, TokenService } from "../../common/service"
 import { IFile } from "../../common/types"
@@ -9,11 +9,13 @@ import { HUser } from "../../DB/model"
 
 export class UserService {
     private readonly userRepository: UserRepository
+    private readonly followRepository: FollowRepository
     private readonly casheService: CacheService
     private readonly tokenService: TokenService
     private readonly cloudService: CloudService
     constructor() {
         this.userRepository = new UserRepository()
+        this.followRepository = new FollowRepository()
         this.casheService = cacheService
         this.tokenService = tokenService
         this.cloudService = cloudService
@@ -76,65 +78,36 @@ export class UserService {
         })
     }
 
-    // async followUser(user: HUser, { followingId }: { followingId: string }): Promise<void> {
-
-    //     if (user._id.toString() === followingId) {
-    //         throw new ConflictException("You cannot follow yourself");
-    //     }
-
-    //     const targetUser = await this.userRepository.findById({ id: toObjectId(followingId) });
-    //     if (!targetUser) {
-    //         throw new NotFoundException("User not found");
-    //     }
-
-    //     await this.userRepository.findByIdAndUpdate({
-    //         id: user._id,
-    //         update: { $addToSet: { following: toObjectId(followingId) } },
-    //     });
-
-    //     const updatedFollowing = await this.userRepository.findByIdAndUpdate({
-    //         id: toObjectId(followingId),
-    //         update: { $addToSet: { followers: user._id } },
-    //     });
-    // }
-
-    // async unfollowUser(user: HUser, { followingId }: { followingId: string }): Promise<void> {
-
-    //     if (user._id.toString() === followingId) {
-    //         throw new ConflictException("You can not unfollow yourself");
-    //     }
-
-    //     const targetUser = await this.userRepository.findById({ id: toObjectId(followingId) });
-    //     if (!targetUser) {
-    //         throw new NotFoundException("User not found");
-    //     }
-
-    //     await this.userRepository.findByIdAndUpdate({
-    //         id: user._id,
-    //         update: { $pull: { following: toObjectId(followingId) } },
-    //     });
-
-    //     const updatedTarget = await this.userRepository.findByIdAndUpdate({
-    //         id: toObjectId(followingId),
-    //         update: { $pull: { followers: user._id } },
-    //     });
-    // }
-
     async getSuggestion(user: HUser): Promise<IPaginate<IUser>> {
-        //me & following
-        const following = [...(user.following ?? []), user._id]
+
+        const follows = await this.followRepository.find({
+            filter: {
+                follower_id: user._id,
+            },
+            projection: "following_id",
+        });
+
+        const userFollowing = follows.map((follow) =>
+            follow.following_id
+        );
 
         return await this.userRepository.paginate({
             filter: {
-                _id: { $nin: following },
-                confirmEmail: { $exists: true },
+                _id: {
+                    $nin: [user._id, ...userFollowing],
+                },
+                confirmEmail: {
+                    $exists: true,
+                },
             },
             page: 1,
             limit: 5,
             options: {
-                sort: { createdAt: -1 },
+                sort: {
+                    createdAt: -1,
+                },
             },
-        })
+        });
     }
 
     async profileImage(file: IFile, user: HUser): Promise<IUser> {

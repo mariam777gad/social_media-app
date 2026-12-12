@@ -20,3 +20,6 @@ __exportStar(require("./user.interface"), exports);
 __exportStar(require("./paginate.interface"), exports);
 __exportStar(require("./notification.interface"), exports);
 __exportStar(require("./follow.interface"), exports);
+__exportStar(require("./friendrequest.interface"), exports);
+__exportStar(require("./post.interface"), exports);
+__exportStar(require("./comment.interface"), exports);
