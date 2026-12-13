@@ -19,6 +19,9 @@ class NotificationService {
         this.cloudService = service_1.cloudService;
     }
     async createNotification({ recipient_id, type, target_id }, user) {
+        if (recipient_id.toString() == user._id.toString()) {
+            return null;
+        }
         const notification = await this.notificationRepository.createOne({
             data: {
                 sender_id: user._id,
@@ -29,13 +32,13 @@ class NotificationService {
         });
         return notification.toJSON();
     }
-    async getMyNotifications(user) {
+    async getMyNotifications(user, { limit, page }) {
         const notifications = await this.notificationRepository.paginate({
             filter: {
                 recipient_id: user._id
             },
-            page: 1,
-            limit: 5,
+            page,
+            limit,
             options: {
                 sort: {
                     createdAt: -1
@@ -46,11 +49,15 @@ class NotificationService {
         for (const notification of notifications.docs) {
             docs.push(notification.toJSON());
         }
+        const unread = await this.notificationRepository.find({
+            filter: { recipient_id: user._id, isRead: false }
+        });
         return {
             count: notifications.count,
             limit: notifications.limit,
             page: notifications.page,
             pages: notifications.pages,
+            unreadCount: unread.length,
             docs
         };
     }
@@ -81,8 +88,15 @@ class NotificationService {
         }
         return notification.toJSON();
     }
+    async markAllAsRead(user) {
+        await this.notificationRepository.updateMany({
+            filter: { recipient_id: user._id, isRead: false },
+            update: { isRead: true }
+        });
+        return 'All notifications marked as read';
+    }
     async deleteNotification({ notificationId }, user) {
-        const notification = await this.notificationRepository.findOne({
+        const notification = await this.notificationRepository.findOneAndDelete({
             filter: {
                 _id: (0, utils_1.toObjectId)(notificationId),
                 recipient_id: user._id
@@ -91,13 +105,10 @@ class NotificationService {
         if (!notification) {
             throw new exception_1.NotFoundException('Notification not found');
         }
-        const result = await this.notificationRepository.deleteOne({
-            filter: {
-                _id: (0, utils_1.toObjectId)(notificationId),
-                recipient_id: user._id
-            }
-        });
-        return result;
+        return 'Notification Deleted Successfullt';
+    }
+    async deleteCommentNotifications(commentIds) {
+        await this.notificationRepository.deleteMany({ filter: { target_id: { $in: commentIds } } });
     }
 }
 exports.NotificationService = NotificationService;

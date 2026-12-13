@@ -45,15 +45,52 @@ export class PostService {
             filter: {
                 _id: toObjectId(postId),
                 ...this.getPrivcy(user)
+            },
+            options: {
+                populate: [{
+                    path: "comments",
+                    match: { commentId: { $exists: false } },
+                    populate: [{ path: "replies", populate: [{ path: "replies" }] }]
+                }]
             }
         })
         if (!post) { throw new NotFoundException(' Invalid Post') }
         return post
     }
 
+    async getPostById({ postId }: postByIdDTO['params'], user: HUser): Promise<IPost> {
+        const post = await this.postRepository.findOne({
+            filter: { _id: postId, ...this.getPrivcy(user) },
+            options: {
+                populate: [{
+                    path: "comments",
+                    match: { commentId: { $exists: false } },
+                    populate: [{ path: "replies", populate: [{ path: "replies" }] }]
+                }]
+            }
+        })
+        if (!post) { throw new NotFoundException(' Invalid Post Id') }
+        return post.toJSON()
+    }
+
     async list(user: HUser, { page, limit, search }: listPostDTO['query']): Promise<IPaginate<IPost>> {
         return await this.postRepository.paginate({
             filter: this.getPrivcy(user),
+            limit,
+            page,
+            options: {
+                populate: [{
+                    path: "comments",
+                    match: { commentId: { $exists: false } },
+                    populate: [{ path: "replies", populate: [{ path: "replies" }] }]
+                }]
+            }
+        })
+    }
+
+    async myPosts(user: HUser, { page, limit }: listPostDTO['query']): Promise<IPaginate<IPost>> {
+        return await this.postRepository.paginate({
+            filter: { createdBy: user._id },
             limit,
             page,
             options: {
@@ -437,21 +474,6 @@ export class PostService {
         return post.toJSON()
     }
 
-    async getPostById({ postId }: postByIdDTO['params'], user: HUser): Promise<IPost> {
-        const post = await this.postRepository.findOne({
-            filter: { _id: postId, ...this.getPrivcy(user) },
-            options: {
-                populate: [{
-                    path: "comments",
-                    match: { commentId: { $exists: false } },
-                    populate: [{ path: "replies", populate: [{ path: "replies" }] }]
-                }]
-            }
-        })
-        if (!post) { throw new NotFoundException(' Invalid Post Id') }
-        return post.toJSON()
-    }
-
     async deletePost({ postId }: postByIdDTO['params'], user: HUser): Promise<string> {
 
         const post = await this.postRepository.findOneAndDelete({
@@ -461,7 +483,7 @@ export class PostService {
 
         await Promise.allSettled([
             this.commentRepository.deleteMany({ filter: { postId } }),
-            this.cloudService.deleteFolderByPrefix({ Prefix: `Post/${post.folderId}` })
+            this.cloudService.deleteFolderByPrefix({ Prefix: `Post/${post.folderId}/` })
         ])
 
         return 'Post Deleted Successfully'

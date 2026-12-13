@@ -33,7 +33,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.NotificationIdSchema = exports.createNotification = void 0;
+exports.Notificationlist = exports.NotificationId = exports.createNotification = void 0;
 const zod = __importStar(require("zod"));
 const enum_1 = require("../../common/enum");
 const utils_1 = require("../../common/utils");
@@ -47,11 +47,21 @@ const createNotification = (lang) => {
     });
 };
 exports.createNotification = createNotification;
-const NotificationIdSchema = (lang) => {
+const NotificationId = (lang) => {
     return zod.object({
         params: zod.strictObject({
             notificationId: utils_1.GeneralValidationFields.id(lang),
         }),
     });
 };
-exports.NotificationIdSchema = NotificationIdSchema;
+exports.NotificationId = NotificationId;
+const Notificationlist = (lang) => {
+    return zod.object({
+        query: zod.strictObject({
+            page: zod.coerce.number().min(1),
+            limit: zod.coerce.number().min(1),
+            search: zod.string().min(1).optional()
+        })
+    });
+};
+exports.Notificationlist = Notificationlist;

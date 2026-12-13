@@ -10,6 +10,8 @@ const service_1 = require("../../common/service");
 const email_1 = require("../../common/utils/email");
 const post_service_js_1 = __importDefault(require("../post/post.service.js"));
 const utils_1 = require("../../common/utils");
+const notification_service_1 = __importDefault(require("../notification/notification.service"));
+const enum_1 = require("../../common/enum");
 class CommentService {
     userRepository;
     followRepository;
@@ -20,6 +22,7 @@ class CommentService {
     cloudService;
     notificationFCMService;
     postService;
+    notificationService;
     constructor() {
         this.userRepository = new repository_1.UserRepository();
         this.followRepository = new repository_1.FollowRepository();
@@ -30,6 +33,7 @@ class CommentService {
         this.cloudService = service_1.cloudService;
         this.notificationFCMService = service_1.notificationFCMService;
         this.postService = post_service_js_1.default;
+        this.notificationService = notification_service_1.default;
     }
     async createComment(user, { postId }, { content, mentions }, files) {
         const post = await this.postService.getPost(postId, user);
@@ -39,7 +43,7 @@ class CommentService {
             throw new exception_1.NotFoundException(" some mention not found");
         }
         if (files?.length) {
-            attachments = await this.cloudService.uploadAssets({ files, path: `Post/${post.folderId}/Comments${folderId}` });
+            attachments = await this.cloudService.uploadAssets({ files, path: `Post/${post.folderId}/Comments/${folderId}` });
         }
         const comment = await this.commentRepository.createOne({
             data: {
@@ -51,6 +55,11 @@ class CommentService {
                 mentions,
             }
         });
+        await this.notificationService.createNotification({
+            recipient_id: post.createdBy.toString(),
+            type: enum_1.NotificationTypeEnum.COMMENT,
+            target_id: comment._id.toString()
+        }, user);
         if (mentions?.length) {
             await Promise.allSettled(mentions.map(async (id) => {
                 const tokens = await this.notificationFCMService.getFCMs({ userId: id });
@@ -85,7 +94,7 @@ class CommentService {
             throw new exception_1.NotFoundException(" some mention not found");
         }
         if (files?.length) {
-            attachments = await this.cloudService.uploadAssets({ files, path: `Post/${postId.toString()}/Comments${comment.folderId}` });
+            attachments = await this.cloudService.uploadAssets({ files, path: `Post/${post.folderId}/Comments/${folderId}` });
         }
         const reply = await this.commentRepository.createOne({
             data: {
@@ -98,6 +107,11 @@ class CommentService {
                 mentions,
             }
         });
+        await this.notificationService.createNotification({
+            recipient_id: comment.createdBy.toString(),
+            type: enum_1.NotificationTypeEnum.REPLY,
+            target_id: reply._id.toString()
+        }, user);
         if (mentions?.length) {
             await Promise.allSettled(mentions.map(async (id) => {
                 const tokens = await this.notificationFCMService.getFCMs({ userId: id });
@@ -316,23 +330,31 @@ class CommentService {
         return comment.toJSON();
     }
     async deleteComment({ postId, commentId }, user) {
-        await this.postService.getPost(postId, user);
+        const post = await this.postService.getPost(postId, user);
+        const postOwner = post.createdBy.toString() === user._id.toString();
         const comment = await this.commentRepository.findOneAndDelete({
-            filter: { _id: commentId, postId, createdBy: user._id }
+            filter: {
+                _id: commentId,
+                postId,
+                ...(postOwner ? {} : { createdBy: user._id })
+            }
         });
         if (!comment) {
             throw new exception_1.NotFoundException(" Invalid Comment Id");
         }
         const Keys = [...comment.attachments];
+        const deleteCommentIds = [comment._id.toString()];
         const replies = await this.commentRepository.find({ filter: { commentId } });
         for (const reply of replies) {
             Keys.push(...reply.attachments);
+            deleteCommentIds.push(reply._id.toString());
         }
-        await Promise.allSettled([
-            this.commentRepository.deleteMany({ filter: { commentId } }),
-            Keys?.length ?? this.cloudService.deleteAssets({ Keys })
-        ]);
-        return 'Post Deleted Successfully';
+        await this.commentRepository.deleteMany({ filter: { commentId } });
+        await this.notificationService.deleteCommentNotifications(deleteCommentIds);
+        if (Keys.length) {
+            await this.cloudService.deleteAssets({ Keys });
+        }
+        return 'Comment Deleted Successfully';
     }
 }
 exports.CommentService = CommentService;

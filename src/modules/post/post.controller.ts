@@ -21,6 +21,28 @@ router.get("/",
     )
 )
 
+router.get("/my-posts",
+    authentication(),
+    validation(validators.listPosts),
+    ResponseFormatter(
+        async (req: Request, res: Response, next: NextFunction): Promise<ISuccessResponse<IPaginate<IPost>>> => {
+            const data = await postService.myPosts(req.user, req.validate.query as listPostDTO['query'])
+            return { message: 'Done', data }
+        }
+    )
+)
+
+router.get("/:postId",
+    authentication(),
+    validation(validators.postById),
+    ResponseFormatter(
+        async (req: Request, res: Response, next: NextFunction): Promise<ISuccessResponse<IPost>> => {
+            const data = await postService.getPostById(req.validate.params as postByIdDTO['params'], req.user)
+            return { message: 'Comment Reaction changed Successfully', data }
+        }
+    )
+)
+
 router.post("/create-post",
     authentication(),
     uploadMiddleware({
@@ -82,17 +104,6 @@ router.patch("/react/:postId",
         async (req: Request, res: Response, next: NextFunction): Promise<ISuccessResponse<IPost>> => {
             const data = await postService.react(req.validate.params as postReactionDTO['params'], req.validate.body as postReactionDTO['body'], req.user)
             return { message: 'Post Reaction changed Successfully', data }
-        }
-    )
-)
-
-router.get("/:postId",
-    authentication(),
-    validation(validators.postById),
-    ResponseFormatter(
-        async (req: Request, res: Response, next: NextFunction): Promise<ISuccessResponse<IPost>> => {
-            const data = await postService.getPostById(req.validate.params as postByIdDTO['params'], req.user)
-            return { message: 'Comment Reaction changed Successfully', data }
         }
     )
 )

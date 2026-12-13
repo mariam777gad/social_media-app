@@ -8,4 +8,5 @@ var NotificationTypeEnum;
     NotificationTypeEnum[NotificationTypeEnum["SHARE"] = 2] = "SHARE";
     NotificationTypeEnum[NotificationTypeEnum["FRIEND_REQUEST"] = 3] = "FRIEND_REQUEST";
     NotificationTypeEnum[NotificationTypeEnum["FOLLOW"] = 4] = "FOLLOW";
+    NotificationTypeEnum[NotificationTypeEnum["REPLY"] = 5] = "REPLY";
 })(NotificationTypeEnum || (exports.NotificationTypeEnum = NotificationTypeEnum = {}));

@@ -85,7 +85,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"email\": \"mariamgad7777@gmail.com\",\r\n    \"password\": \"Mariam78@@1\",\r\n    \"FCM\": \"d0cUN8WqGm-FAlya1GHlp9:APA91bGkBYKlF209rTMempndMM5S5r_XAM_WdQnfhGtLsB18FzBk9CIuwQJ8FiHxL8rdzdonzA_MlfANd-cpYZasJ-qy1_OnXRxdelmTfqTBE9Y3blFVsuA\"\r\n}",
+              "raw": "{\r\n    \"email\": \"mariammgad77@gmail.com\",\r\n    \"password\": \"Mariam78@@1\",\r\n    \"FCM\": \"d0cUN8WqGm-FAlya1GHlp9:APA91bGkBYKlF209rTMempndMM5S5r_XAM_WdQnfhGtLsB18FzBk9CIuwQJ8FiHxL8rdzdonzA_MlfANd-cpYZasJ-qy1_OnXRxdelmTfqTBE9Y3blFVsuA\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -998,8 +998,43 @@
               "variable": [
                 {
                   "key": "notificationId",
-                  "value": "6b14175875c9aa87d9bd0fd4"
+                  "value": "6b146962c11010a09c39a504"
                 }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "see all notification",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "url": {
+              "raw": "localhost:3000/notification/seen-all",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "notification",
+                "seen-all"
               ]
             }
           },
@@ -1048,7 +1083,7 @@
           "response": []
         },
         {
-          "name": "my notification",
+          "name": "my notifications",
           "request": {
             "auth": {
               "type": "bearer",
@@ -1069,7 +1104,7 @@
               }
             ],
             "url": {
-              "raw": "localhost:3000/notification/my-notifications",
+              "raw": "localhost:3000/notification/my-notifications?page=1&limit=5",
               "host": [
                 "localhost"
               ],
@@ -1077,6 +1112,16 @@
               "path": [
                 "notification",
                 "my-notifications"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
               ]
             }
           },
@@ -1676,12 +1721,12 @@
                 },
                 {
                   "key": "content",
-                  "value": "hello mariam",
+                  "value": "hello everyone !!!",
                   "type": "text"
                 },
                 {
                   "key": "mentions[0]",
-                  "value": "6b1452ee258d2e7e36a3fad7",
+                  "value": "6b1452b8258d2e7e36a3fad6",
                   "type": "text"
                 },
                 {
@@ -1691,7 +1736,7 @@
                 },
                 {
                   "key": "privacy",
-                  "value": "1",
+                  "value": "0",
                   "type": "text"
                 },
                 {
@@ -1872,6 +1917,49 @@
               "path": [
                 "post",
                 "{{postId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "my posts",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/post/my-posts?limit=5&page=1",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "post",
+                "my-posts"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
               ]
             }
           },
@@ -2076,7 +2164,7 @@
                 },
                 {
                   "key": "content",
-                  "value": "how you doing",
+                  "value": "hiiii can you be my friends",
                   "type": "text"
                 },
                 {
@@ -2138,7 +2226,7 @@
                 },
                 {
                   "key": "content",
-                  "value": "first reply",
+                  "value": "first sec",
                   "type": "text"
                 },
                 {

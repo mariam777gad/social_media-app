@@ -8,6 +8,8 @@ import { HUser } from "../../DB/model";
 import { commentByIdDTO, createCommentDTO, listCommentDTO, reactionCommentDTO, replyCommentDTO, updateCommentDTO } from "./dto";
 import postService, { PostService } from "../post/post.service.js";
 import { toObjectId } from "../../common/utils";
+import notificationService, { NotificationService } from "../notification/notification.service";
+import { NotificationTypeEnum } from "../../common/enum";
 
 export class CommentService {
     private readonly userRepository: UserRepository
@@ -19,6 +21,8 @@ export class CommentService {
     private readonly cloudService: CloudService
     private notificationFCMService: NotificationFCMService
     private postService: PostService
+    private notificationService: NotificationService
+
 
 
     constructor() {
@@ -31,7 +35,7 @@ export class CommentService {
         this.cloudService = cloudService
         this.notificationFCMService = notificationFCMService
         this.postService = postService
-
+        this.notificationService = notificationService
     }
 
     async createComment(user: HUser, { postId }: createCommentDTO['params'], { content, mentions }: createCommentDTO['body'], files?: IFile[]): Promise<IComment> {
@@ -47,7 +51,7 @@ export class CommentService {
         }
 
         if (files?.length) {
-            attachments = await this.cloudService.uploadAssets({ files, path: `Post/${post.folderId}/Comments${folderId}` })
+            attachments = await this.cloudService.uploadAssets({ files, path: `Post/${post.folderId}/Comments/${folderId}` })
         }
 
         const comment = await this.commentRepository.createOne({
@@ -61,6 +65,12 @@ export class CommentService {
 
             }
         })
+
+        await this.notificationService.createNotification({
+            recipient_id: post.createdBy.toString(),
+            type: NotificationTypeEnum.COMMENT,
+            target_id: comment._id.toString()
+        }, user)
 
 
         if (mentions?.length) {
@@ -107,7 +117,7 @@ export class CommentService {
         }
 
         if (files?.length) {
-            attachments = await this.cloudService.uploadAssets({ files, path: `Post/${postId.toString()}/Comments${comment.folderId}` })
+            attachments = await this.cloudService.uploadAssets({ files, path: `Post/${post.folderId}/Comments/${folderId}` })
         }
 
         const reply = await this.commentRepository.createOne({
@@ -123,6 +133,11 @@ export class CommentService {
             }
         })
 
+        await this.notificationService.createNotification({
+            recipient_id: comment.createdBy.toString(),
+            type: NotificationTypeEnum.REPLY,
+            target_id: reply._id.toString()
+        }, user)
 
         if (mentions?.length) {
             await Promise.allSettled(
@@ -373,26 +388,38 @@ export class CommentService {
 
     async deleteComment({ postId, commentId }: commentByIdDTO['params'], user: HUser): Promise<string> {
 
-        await this.postService.getPost(postId, user)
+        const post = await this.postService.getPost(postId, user)
+
+        // comment owner & post owner can delete comment 
+        const postOwner = post.createdBy.toString() === user._id.toString()
 
         const comment = await this.commentRepository.findOneAndDelete({
-            filter: { _id: commentId, postId, createdBy: user._id }
+            filter: {
+                _id: commentId,
+                postId,
+                ...(postOwner ? {} : { createdBy: user._id })
+            }
         })
         if (!comment) { throw new NotFoundException(" Invalid Comment Id") }
 
         const Keys: string[] = [...comment.attachments]
+        const deleteCommentIds: string[] = [comment._id.toString()]
 
         const replies = await this.commentRepository.find({ filter: { commentId } })
+
         for (const reply of replies) {
             Keys.push(...reply.attachments)
+            deleteCommentIds.push(reply._id.toString())
         }
 
-        await Promise.allSettled([
-            this.commentRepository.deleteMany({ filter: { commentId } }),
-            Keys?.length ?? this.cloudService.deleteAssets({ Keys })
-        ])
+        await this.commentRepository.deleteMany({ filter: { commentId } })
+        await this.notificationService.deleteCommentNotifications(deleteCommentIds)
 
-        return 'Post Deleted Successfully'
+        if (Keys.length) {
+            await this.cloudService.deleteAssets({ Keys })
+        }
+
+        return 'Comment Deleted Successfully'
     }
 
 }

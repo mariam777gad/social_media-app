@@ -4,7 +4,7 @@ import { UserRepository, NotificationRepository } from "../../common/repository"
 import { cacheService, CacheService, cloudService, CloudService, tokenService, TokenService } from "../../common/service"
 import { toObjectId } from "../../common/utils"
 import { HUser } from "../../DB/model"
-import { CreateNotificationDTO } from "./dto"
+import { CreateNotificationDTO, NotificationIdDTO, NotificationlistDTO } from "./dto"
 
 export class NotificationService {
     private readonly userRepository: UserRepository
@@ -20,8 +20,10 @@ export class NotificationService {
         this.cloudService = cloudService
     }
 
-    async createNotification({ recipient_id, type, target_id }: CreateNotificationDTO,
-        user: HUser): Promise<INotification> {
+    async createNotification({ recipient_id, type, target_id }: CreateNotificationDTO['body'], user: HUser): Promise<INotification | null> {
+
+        if (recipient_id.toString() == user._id.toString()) { return null }
+
         const notification = await this.notificationRepository.createOne({
             data: {
                 sender_id: user._id,
@@ -34,15 +36,13 @@ export class NotificationService {
         return notification.toJSON();
     }
 
-    async getMyNotifications(
-        user: HUser,
-    ): Promise<IPaginate<INotification>> {
+    async getMyNotifications(user: HUser, { limit, page }: NotificationlistDTO['query']): Promise<IPaginate<INotification> & { unreadCount: number }> {
         const notifications = await this.notificationRepository.paginate({
             filter: {
                 recipient_id: user._id
             },
-            page: 1,
-            limit: 5,
+            page,
+            limit,
             options: {
                 sort: {
                     createdAt: -1
@@ -56,20 +56,21 @@ export class NotificationService {
             docs.push(notification.toJSON());
         }
 
+        const unread = await this.notificationRepository.find({
+            filter: { recipient_id: user._id, isRead: false }
+        })
+
         return {
             count: notifications.count,
             limit: notifications.limit,
             page: notifications.page,
             pages: notifications.pages,
+            unreadCount: unread.length,
             docs
         };
     }
 
-
-    async getNotificationById(
-        { notificationId }: { notificationId: string },
-        user: HUser
-    ): Promise<INotification> {
+    async getNotificationById({ notificationId }: NotificationIdDTO['params'], user: HUser): Promise<INotification> {
         const notification = await this.notificationRepository.findOne({
             filter: {
                 _id: toObjectId(notificationId),
@@ -84,10 +85,7 @@ export class NotificationService {
         return notification.toJSON();
     }
 
-    async markAsRead(
-        { notificationId }: { notificationId: string },
-        user: HUser
-    ): Promise<INotification> {
+    async markAsRead({ notificationId }: NotificationIdDTO['params'], user: HUser): Promise<INotification> {
         const notification = await this.notificationRepository.findOneAndUpdate({
             filter: {
                 _id: toObjectId(notificationId),
@@ -104,11 +102,17 @@ export class NotificationService {
         return notification.toJSON();
     }
 
-    async deleteNotification(
-        { notificationId }: { notificationId: string },
-        user: HUser
-    ): Promise<any> {
-        const notification = await this.notificationRepository.findOne({
+    async markAllAsRead(user: HUser): Promise<string> {
+        await this.notificationRepository.updateMany({
+            filter: { recipient_id: user._id, isRead: false },
+            update: { isRead: true }
+        })
+
+        return 'All notifications marked as read'
+    }
+
+    async deleteNotification({ notificationId }: NotificationIdDTO['params'], user: HUser): Promise<string> {
+        const notification = await this.notificationRepository.findOneAndDelete({
             filter: {
                 _id: toObjectId(notificationId),
                 recipient_id: user._id
@@ -119,16 +123,12 @@ export class NotificationService {
             throw new NotFoundException('Notification not found');
         }
 
-        const result = await this.notificationRepository.deleteOne({
-            filter: {
-                _id: toObjectId(notificationId),
-                recipient_id: user._id
-            }
-        });
-
-        return result;
+        return 'Notification Deleted Successfullt';
     }
 
+    async deleteCommentNotifications(commentIds: string[]): Promise<void> {
+        await this.notificationRepository.deleteMany({ filter: { target_id: { $in: commentIds } } })
+    }
 }
 
 export default new NotificationService()

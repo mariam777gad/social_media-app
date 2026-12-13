@@ -4,5 +4,6 @@ export enum NotificationTypeEnum {
     COMMENT,
     SHARE,
     FRIEND_REQUEST,
-    FOLLOW
+    FOLLOW,
+    REPLY
 }

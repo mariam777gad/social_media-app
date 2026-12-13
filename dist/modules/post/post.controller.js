@@ -46,6 +46,14 @@ router.get("/", (0, middleware_1.authentication)(), (0, middleware_1.validation)
     const data = await post_service_1.default.list(req.user, req.validate.query);
     return { message: 'Done', data };
 }));
+router.get("/my-posts", (0, middleware_1.authentication)(), (0, middleware_1.validation)(validators.listPosts), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+    const data = await post_service_1.default.myPosts(req.user, req.validate.query);
+    return { message: 'Done', data };
+}));
+router.get("/:postId", (0, middleware_1.authentication)(), (0, middleware_1.validation)(validators.postById), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+    const data = await post_service_1.default.getPostById(req.validate.params, req.user);
+    return { message: 'Comment Reaction changed Successfully', data };
+}));
 router.post("/create-post", (0, middleware_1.authentication)(), (0, middleware_1.uploadMiddleware)({
     multerMiddelware: (0, multer_1.localFileUpload)({}).array('attachments', 3),
     validation: multer_1.fileValidation.image,
@@ -73,10 +81,6 @@ router.delete("/remove-react/:postId", (0, middleware_1.authentication)(), (0, m
 router.patch("/react/:postId", (0, middleware_1.authentication)(), (0, middleware_1.validation)(validators.postRections), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
     const data = await post_service_1.default.react(req.validate.params, req.validate.body, req.user);
     return { message: 'Post Reaction changed Successfully', data };
-}));
-router.get("/:postId", (0, middleware_1.authentication)(), (0, middleware_1.validation)(validators.postById), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
-    const data = await post_service_1.default.getPostById(req.validate.params, req.user);
-    return { message: 'Comment Reaction changed Successfully', data };
 }));
 router.delete("/:postId", (0, middleware_1.authentication)(), (0, middleware_1.validation)(validators.postById), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
     const data = await post_service_1.default.deletePost(req.validate.params, req.user);

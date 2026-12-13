@@ -45,20 +45,23 @@ router.post("/create-notification", (0, middleware_1.authentication)(), (0, midd
     const data = await notification_service_js_1.default.createNotification(req.validate.body, req.user);
     return { message: 'Notification Created Successfully', data };
 }));
-router.get("/my-notifications", (0, middleware_1.authentication)(), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
-    const { page, limit } = req.query;
-    const data = await notification_service_js_1.default.getMyNotifications(req.user);
+router.get("/my-notifications", (0, middleware_1.authentication)(), (0, middleware_1.validation)(validators.Notificationlist), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+    const data = await notification_service_js_1.default.getMyNotifications(req.user, req.validate.query);
     return { message: 'Notifications retrieved successfully', data };
 }));
-router.get("/notification-by-id/:notificationId", (0, middleware_1.authentication)(), (0, middleware_1.validation)(validators.NotificationIdSchema), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+router.patch("/seen-all", (0, middleware_1.authentication)(), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+    const data = await notification_service_js_1.default.markAllAsRead(req.user);
+    return { message: 'Done', data };
+}));
+router.get("/notification-by-id/:notificationId", (0, middleware_1.authentication)(), (0, middleware_1.validation)(validators.NotificationId), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
     const data = await notification_service_js_1.default.getNotificationById(req.validate.params, req.user);
     return { message: 'Notification retrieved successfully', data };
 }));
-router.patch("/mark-as-read/:notificationId", (0, middleware_1.authentication)(), (0, middleware_1.validation)(validators.NotificationIdSchema), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+router.patch("/mark-as-read/:notificationId", (0, middleware_1.authentication)(), (0, middleware_1.validation)(validators.NotificationId), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
     const data = await notification_service_js_1.default.markAsRead(req.validate.params, req.user);
     return { message: 'Notification marked as read successfully', data };
 }));
-router.delete("/delete-notification/:notificationId", (0, middleware_1.authentication)(), (0, middleware_1.validation)(validators.NotificationIdSchema), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+router.delete("/delete-notification/:notificationId", (0, middleware_1.authentication)(), (0, middleware_1.validation)(validators.NotificationId), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
     const data = await notification_service_js_1.default.deleteNotification(req.validate.params, req.user);
     return { message: 'Notification deleted successfully', data };
 }));
