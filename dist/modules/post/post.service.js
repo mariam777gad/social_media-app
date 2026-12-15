@@ -16,11 +16,13 @@ class PostService {
     tokenService;
     cloudService;
     notificationFCMService;
+    notificationRepository;
     constructor() {
         this.userRepository = new repository_1.UserRepository();
         this.followRepository = new repository_1.FollowRepository();
         this.postRepository = new repository_1.PostRepository();
         this.commentRepository = new repository_1.CommentRepository();
+        this.notificationRepository = new repository_1.NotificationRepository();
         this.casheService = service_1.cacheService;
         this.tokenService = service_1.tokenService;
         this.cloudService = service_1.cloudService;
@@ -340,16 +342,41 @@ class PostService {
         }
         return post.toJSON();
     }
-    async deletePost({ postId }, user) {
+    async hardDeletePost({ postId }, user) {
         const post = await this.postRepository.findOneAndDelete({
             filter: { _id: postId, createdBy: user._id }
         });
         if (!post) {
-            throw new exception_1.NotFoundException(" Invalid Post Id");
+            throw new exception_1.NotFoundException("Invalid Post Id");
         }
+        const comments = await this.commentRepository.find({ filter: { postId, paranoid: false } });
+        const commentIds = comments.map(comment => comment._id);
         await Promise.allSettled([
             this.commentRepository.deleteMany({ filter: { postId } }),
+            this.notificationRepository.deleteMany({ filter: { target_id: { $in: commentIds } } }),
             this.cloudService.deleteFolderByPrefix({ Prefix: `Post/${post.folderId}/` })
+        ]);
+        return 'Post Deleted Successfully';
+    }
+    async softDeletePost({ postId }, user) {
+        const post = await this.postRepository.findOneAndUpdate({
+            filter: { _id: postId, createdBy: user._id },
+            update: { deletedAt: new Date() }
+        });
+        if (!post) {
+            throw new exception_1.NotFoundException("Invalid Post Id");
+        }
+        const comments = await this.commentRepository.find({ filter: { postId } });
+        const commentIds = comments.map(comment => comment._id);
+        await Promise.allSettled([
+            this.commentRepository.updateMany({
+                filter: { postId },
+                update: { deletedAt: new Date() }
+            }),
+            this.notificationRepository.updateMany({
+                filter: { target_id: { $in: commentIds } },
+                update: { deletedAt: new Date() }
+            })
         ]);
         return 'Post Deleted Successfully';
     }

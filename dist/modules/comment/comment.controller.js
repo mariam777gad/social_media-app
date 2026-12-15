@@ -75,8 +75,12 @@ router.get("/:postId/:commentId", (0, middleware_1.authentication)(), (0, middle
     const data = await comment_service_js_1.commentService.getCommentById(req.validate.params, req.user);
     return { message: 'Comment Reaction changed Successfully', data };
 }));
-router.delete("/:postId/:commentId", (0, middleware_1.authentication)(), (0, middleware_1.validation)(validators.commentById), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
-    const data = await comment_service_js_1.commentService.deleteComment(req.validate.params, req.user);
+router.delete("/hard-delete/:postId/:commentId", (0, middleware_1.authentication)(), (0, middleware_1.validation)(validators.commentById), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+    const data = await comment_service_js_1.commentService.hardDeleteComment(req.validate.params, req.user);
+    return { message: 'Comment Deleted Successfully', data };
+}));
+router.delete("/soft-delete/:postId/:commentId", (0, middleware_1.authentication)(), (0, middleware_1.validation)(validators.commentById), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+    const data = await comment_service_js_1.commentService.softDeleteComment(req.validate.params, req.user);
     return { message: 'Comment Deleted Successfully', data };
 }));
 exports.default = router;

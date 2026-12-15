@@ -33,6 +33,9 @@ const NotificationSchema = new mongoose_1.default.Schema({
     createdAt: {
         type: Date,
         default: Date.now
+    },
+    deletedAt: {
+        type: Date
     }
 }, {
     collection: 'SOCIAL_APP_NOTIFICATIONS',
@@ -44,5 +47,11 @@ const NotificationSchema = new mongoose_1.default.Schema({
     validateBeforeSave: true,
     toObject: { virtuals: true },
     toJSON: { virtuals: true }
+});
+NotificationSchema.pre(['find', 'findOne', 'countDocuments', 'updateOne', 'updateMany', 'findOneAndUpdate'], function () {
+    const query = this.getFilter();
+    if (query.paranoid !== false) {
+        this.setQuery({ ...query, deletedAt: null });
+    }
 });
 exports.NotificationModel = mongoose_1.default.models.Notification || mongoose_1.default.model('Notification', NotificationSchema);

@@ -82,8 +82,12 @@ router.patch("/react/:postId", (0, middleware_1.authentication)(), (0, middlewar
     const data = await post_service_1.default.react(req.validate.params, req.validate.body, req.user);
     return { message: 'Post Reaction changed Successfully', data };
 }));
-router.delete("/:postId", (0, middleware_1.authentication)(), (0, middleware_1.validation)(validators.postById), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
-    const data = await post_service_1.default.deletePost(req.validate.params, req.user);
-    return { message: 'Comment Reaction changed Successfully', data };
+router.delete("/hard-delete/:postId", (0, middleware_1.authentication)(), (0, middleware_1.validation)(validators.postById), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+    const data = await post_service_1.default.hardDeletePost(req.validate.params, req.user);
+    return { message: 'Post deleted Successfully', data };
+}));
+router.delete("/soft-delete/:postId", (0, middleware_1.authentication)(), (0, middleware_1.validation)(validators.postById), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+    const data = await post_service_1.default.softDeletePost(req.validate.params, req.user);
+    return { message: 'Post deleted Successfully', data };
 }));
 exports.default = router;

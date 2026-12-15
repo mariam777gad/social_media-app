@@ -1,6 +1,6 @@
 import { BadRequestException, NotFoundException } from "../../common/exception"
-import { IPaginate, IPost, IUser } from "../../common/interface"
-import { CommentRepository, FollowRepository, PostRepository, UserRepository } from "../../common/repository"
+import { IPaginate, IPost } from "../../common/interface"
+import { CommentRepository, FollowRepository, NotificationRepository, PostRepository, UserRepository } from "../../common/repository"
 import { cacheService, CacheService, cloudService, CloudService, notificationFCMService, NotificationFCMService, tokenService, TokenService } from "../../common/service"
 import { IFile } from "../../common/types"
 import { createOtp } from "../../common/utils/email"
@@ -18,12 +18,15 @@ export class PostService {
     private readonly tokenService: TokenService
     private readonly cloudService: CloudService
     private notificationFCMService: NotificationFCMService
+    private readonly notificationRepository: NotificationRepository
+
 
     constructor() {
         this.userRepository = new UserRepository()
         this.followRepository = new FollowRepository()
         this.postRepository = new PostRepository()
         this.commentRepository = new CommentRepository()
+        this.notificationRepository = new NotificationRepository()
         this.casheService = cacheService
         this.tokenService = tokenService
         this.cloudService = cloudService
@@ -474,20 +477,50 @@ export class PostService {
         return post.toJSON()
     }
 
-    async deletePost({ postId }: postByIdDTO['params'], user: HUser): Promise<string> {
+    async hardDeletePost({ postId }: postByIdDTO['params'], user: HUser): Promise<string> {
 
         const post = await this.postRepository.findOneAndDelete({
             filter: { _id: postId, createdBy: user._id }
         })
-        if (!post) { throw new NotFoundException(" Invalid Post Id") }
+        if (!post) { throw new NotFoundException("Invalid Post Id") }
+
+        const comments = await this.commentRepository.find({ filter: { postId, paranoid: false } })
+        const commentIds = comments.map(comment => comment._id)
 
         await Promise.allSettled([
             this.commentRepository.deleteMany({ filter: { postId } }),
+            this.notificationRepository.deleteMany({ filter: { target_id: { $in: commentIds } } }),
             this.cloudService.deleteFolderByPrefix({ Prefix: `Post/${post.folderId}/` })
         ])
 
         return 'Post Deleted Successfully'
     }
+
+    async softDeletePost({ postId }: postByIdDTO['params'], user: HUser): Promise<string> {
+
+        const post = await this.postRepository.findOneAndUpdate({
+            filter: { _id: postId, createdBy: user._id },
+            update: { deletedAt: new Date() }
+        })
+        if (!post) { throw new NotFoundException("Invalid Post Id") }
+
+        const comments = await this.commentRepository.find({ filter: { postId } })
+        const commentIds = comments.map(comment => comment._id)
+
+        await Promise.allSettled([
+            this.commentRepository.updateMany({
+                filter: { postId },
+                update: { deletedAt: new Date() }
+            }),
+            this.notificationRepository.updateMany({
+                filter: { target_id: { $in: commentIds } },
+                update: { deletedAt: new Date() }
+            })
+        ])
+
+        return 'Post Deleted Successfully'
+    }
+
 }
 
 export default new PostService()

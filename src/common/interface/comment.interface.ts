@@ -15,4 +15,5 @@ export interface IComment {
     reactions: IReaction[],
     createdAt?: Date;
     updatedAt?: Date;
+    deletedAt?: Date
 }

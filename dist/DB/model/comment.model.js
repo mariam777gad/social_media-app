@@ -36,7 +36,10 @@ const CommentSchema = new mongoose_1.default.Schema({
             type: mongoose_1.default.Schema.Types.ObjectId,
             ref: 'User'
         }],
-    reactions: [post_model_js_1.ReactionSchema]
+    reactions: [post_model_js_1.ReactionSchema],
+    deletedAt: {
+        type: Date
+    }
 }, {
     collection: 'SOCIAL_APP_COMMENTS',
     timestamps: true,
@@ -53,5 +56,11 @@ CommentSchema.virtual("replies", {
     foreignField: "commentId",
     ref: "Comment",
     justOne: true
+});
+CommentSchema.pre(['find', 'findOne', 'countDocuments', 'updateOne', 'updateMany', 'findOneAndUpdate'], function () {
+    const query = this.getFilter();
+    if (query.paranoid !== false) {
+        this.setQuery({ ...query, deletedAt: null });
+    }
 });
 exports.CommentModel = mongoose_1.default.models.Comment || mongoose_1.default.model('Comment', CommentSchema);

@@ -17,6 +17,7 @@ class CommentService {
     followRepository;
     postRepository;
     commentRepository;
+    notificationRepository;
     casheService;
     tokenService;
     cloudService;
@@ -28,6 +29,7 @@ class CommentService {
         this.followRepository = new repository_1.FollowRepository();
         this.postRepository = new repository_1.PostRepository();
         this.commentRepository = new repository_1.CommentRepository();
+        this.notificationRepository = new repository_1.NotificationRepository();
         this.casheService = service_1.cacheService;
         this.tokenService = service_1.tokenService;
         this.cloudService = service_1.cloudService;
@@ -87,6 +89,8 @@ class CommentService {
         if (!comment?.postId) {
             throw new exception_1.NotFoundException(" Invalid Comment");
         }
+        if (comment.commentId)
+            throw new exception_1.BadRequestException("Can't reply to a reply");
         const post = await this.postService.getPost(postId, user);
         const folderId = (0, email_1.createOtp)();
         let attachments = [];
@@ -329,7 +333,7 @@ class CommentService {
         }
         return comment.toJSON();
     }
-    async deleteComment({ postId, commentId }, user) {
+    async hardDeleteComment({ postId, commentId }, user) {
         const post = await this.postService.getPost(postId, user);
         const postOwner = post.createdBy.toString() === user._id.toString();
         const comment = await this.commentRepository.findOneAndDelete({
@@ -344,7 +348,7 @@ class CommentService {
         }
         const Keys = [...comment.attachments];
         const deleteCommentIds = [comment._id.toString()];
-        const replies = await this.commentRepository.find({ filter: { commentId } });
+        const replies = await this.commentRepository.find({ filter: { commentId, paranoid: false } });
         for (const reply of replies) {
             Keys.push(...reply.attachments);
             deleteCommentIds.push(reply._id.toString());
@@ -354,6 +358,32 @@ class CommentService {
         if (Keys.length) {
             await this.cloudService.deleteAssets({ Keys });
         }
+        return 'Comment Deleted Successfully';
+    }
+    async softDeleteComment({ postId, commentId }, user) {
+        const post = await this.postService.getPost(postId, user);
+        const postOwner = post.createdBy.toString() === user._id.toString();
+        const comment = await this.commentRepository.findOneAndUpdate({
+            filter: {
+                _id: commentId,
+                postId,
+                ...(postOwner ? {} : { createdBy: user._id })
+            },
+            update: { deletedAt: new Date() }
+        });
+        if (!comment) {
+            throw new exception_1.NotFoundException("Invalid Comment Id");
+        }
+        const replies = await this.commentRepository.find({ filter: { commentId } });
+        const deletedCommentIds = [comment._id.toString(), ...replies.map(reply => reply._id.toString())];
+        await this.commentRepository.updateMany({
+            filter: { commentId },
+            update: { deletedAt: new Date() }
+        });
+        await this.notificationRepository.updateMany({
+            filter: { target_id: { $in: deletedCommentIds.map(id => (0, utils_1.toObjectId)(id)) } },
+            update: { deletedAt: new Date() }
+        });
         return 'Comment Deleted Successfully';
     }
 }

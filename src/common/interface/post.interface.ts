@@ -22,4 +22,5 @@ export interface IPost {
     reactions: IReaction[],
     createdAt?: Date;
     updatedAt?: Date;
+    deletedAt?: Date
 }

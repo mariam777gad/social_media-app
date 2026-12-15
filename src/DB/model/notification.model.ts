@@ -29,6 +29,9 @@ const NotificationSchema = new mongoose.Schema<INotification>({
     createdAt: {
         type: Date,
         default: Date.now
+    },
+    deletedAt: {
+        type: Date
     }
 }, {
     collection: 'SOCIAL_APP_NOTIFICATIONS',
@@ -42,6 +45,16 @@ const NotificationSchema = new mongoose.Schema<INotification>({
     toJSON: { virtuals: true }
 })
 
+NotificationSchema.pre(
+    ['find', 'findOne', 'countDocuments', 'updateOne', 'updateMany', 'findOneAndUpdate'],
+    function () {
+        const query = this.getFilter()
+
+        if (query.paranoid !== false) {
+            this.setQuery({ ...query, deletedAt: null })
+        }
+    }
+)
 
 export const NotificationModel = mongoose.models.Notification || mongoose.model<INotification>('Notification', NotificationSchema)
 export type HNotification = HydratedDocument<INotification>

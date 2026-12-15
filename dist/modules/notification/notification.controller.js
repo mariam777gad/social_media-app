@@ -61,8 +61,12 @@ router.patch("/mark-as-read/:notificationId", (0, middleware_1.authentication)()
     const data = await notification_service_js_1.default.markAsRead(req.validate.params, req.user);
     return { message: 'Notification marked as read successfully', data };
 }));
-router.delete("/delete-notification/:notificationId", (0, middleware_1.authentication)(), (0, middleware_1.validation)(validators.NotificationId), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
-    const data = await notification_service_js_1.default.deleteNotification(req.validate.params, req.user);
+router.delete("/hard-delete/:notificationId", (0, middleware_1.authentication)(), (0, middleware_1.validation)(validators.NotificationId), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+    const data = await notification_service_js_1.default.hardDeleteNotification(req.validate.params, req.user);
+    return { message: 'Notification deleted successfully', data };
+}));
+router.delete("/soft-delete/:notificationId", (0, middleware_1.authentication)(), (0, middleware_1.validation)(validators.NotificationId), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+    const data = await notification_service_js_1.default.softDeleteNotification(req.validate.params, req.user);
     return { message: 'Notification deleted successfully', data };
 }));
 exports.default = router;

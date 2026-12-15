@@ -55,7 +55,10 @@ const PostSchema = new mongoose.Schema<IPost>({
         enum: PrivacyEnum,
         default: PrivacyEnum.PUBLIC
     },
-    reactions: [ReactionSchema]
+    reactions: [ReactionSchema],
+    deletedAt: {
+        type: Date
+    }
 
 }, {
     collection: 'SOCIAL_APP_POSTS',
@@ -75,6 +78,17 @@ PostSchema.virtual("comments", {
     ref: "Comment",
     justOne: true
 })
+
+PostSchema.pre(
+    ['find', 'findOne', 'countDocuments', 'updateOne', 'updateMany', 'findOneAndUpdate'],
+    function () {
+        const query = this.getFilter()
+
+        if (query.paranoid !== false) {
+            this.setQuery({ ...query, deletedAt: null })
+        }
+    }
+)
 
 export const PostModel = mongoose.models.Post || mongoose.model<IPost>('Post', PostSchema)
 export type HPost = HydratedDocument<IPost>

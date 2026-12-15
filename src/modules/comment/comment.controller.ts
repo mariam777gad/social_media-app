@@ -92,16 +92,26 @@ router.get("/:postId/:commentId",
     )
 )
 
-router.delete("/:postId/:commentId",
+router.delete("/hard-delete/:postId/:commentId",
     authentication(),
     validation(validators.commentById),
     ResponseFormatter(
         async (req: Request, res: Response, next: NextFunction): Promise<ISuccessResponse<string>> => {
-            const data = await commentService.deleteComment(req.validate.params as commentByIdDTO['params'], req.user)
+            const data = await commentService.hardDeleteComment(req.validate.params as commentByIdDTO['params'], req.user)
             return { message: 'Comment Deleted Successfully', data }
         }
     )
 )
 
+router.delete("/soft-delete/:postId/:commentId",
+    authentication(),
+    validation(validators.commentById),
+    ResponseFormatter(
+        async (req: Request, res: Response, next: NextFunction): Promise<ISuccessResponse<string>> => {
+            const data = await commentService.softDeleteComment(req.validate.params as commentByIdDTO['params'], req.user)
+            return { message: 'Comment Deleted Successfully', data }
+        }
+    )
+)
 
 export default router

@@ -55,7 +55,10 @@ const PostSchema = new mongoose_1.default.Schema({
         enum: enum_1.PrivacyEnum,
         default: enum_1.PrivacyEnum.PUBLIC
     },
-    reactions: [exports.ReactionSchema]
+    reactions: [exports.ReactionSchema],
+    deletedAt: {
+        type: Date
+    }
 }, {
     collection: 'SOCIAL_APP_POSTS',
     timestamps: true,
@@ -72,5 +75,11 @@ PostSchema.virtual("comments", {
     foreignField: "postId",
     ref: "Comment",
     justOne: true
+});
+PostSchema.pre(['find', 'findOne', 'countDocuments', 'updateOne', 'updateMany', 'findOneAndUpdate'], function () {
+    const query = this.getFilter();
+    if (query.paranoid !== false) {
+        this.setQuery({ ...query, deletedAt: null });
+    }
 });
 exports.PostModel = mongoose_1.default.models.Post || mongoose_1.default.model('Post', PostSchema);

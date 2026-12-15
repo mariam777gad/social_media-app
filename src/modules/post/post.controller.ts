@@ -108,13 +108,24 @@ router.patch("/react/:postId",
     )
 )
 
-router.delete("/:postId",
+router.delete("/hard-delete/:postId",
     authentication(),
     validation(validators.postById),
     ResponseFormatter(
         async (req: Request, res: Response, next: NextFunction): Promise<ISuccessResponse<string>> => {
-            const data = await postService.deletePost(req.validate.params as postByIdDTO['params'], req.user)
-            return { message: 'Comment Reaction changed Successfully', data }
+            const data = await postService.hardDeletePost(req.validate.params as postByIdDTO['params'], req.user)
+            return { message: 'Post deleted Successfully', data }
+        }
+    )
+)
+
+router.delete("/soft-delete/:postId",
+    authentication(),
+    validation(validators.postById),
+    ResponseFormatter(
+        async (req: Request, res: Response, next: NextFunction): Promise<ISuccessResponse<string>> => {
+            const data = await postService.softDeletePost(req.validate.params as postByIdDTO['params'], req.user)
+            return { message: 'Post deleted Successfully', data }
         }
     )
 )

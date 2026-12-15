@@ -111,7 +111,7 @@ export class NotificationService {
         return 'All notifications marked as read'
     }
 
-    async deleteNotification({ notificationId }: NotificationIdDTO['params'], user: HUser): Promise<string> {
+    async hardDeleteNotification({ notificationId }: NotificationIdDTO['params'], user: HUser): Promise<string> {
         const notification = await this.notificationRepository.findOneAndDelete({
             filter: {
                 _id: toObjectId(notificationId),
@@ -126,9 +126,23 @@ export class NotificationService {
         return 'Notification Deleted Successfullt';
     }
 
+    async softDeleteNotification({ notificationId }: NotificationIdDTO['params'], user: HUser): Promise<string> {
+        const notification = await this.notificationRepository.findOneAndUpdate({
+            filter: {
+                _id: toObjectId(notificationId),
+                recipient_id: user._id
+            },
+            update: { deletedAt: new Date() }
+        })
+        if (!notification) { throw new NotFoundException('Notification not found') }
+
+        return 'Notification Deleted Successfully'
+    }
+
     async deleteCommentNotifications(commentIds: string[]): Promise<void> {
         await this.notificationRepository.deleteMany({ filter: { target_id: { $in: commentIds } } })
     }
+    
 }
 
 export default new NotificationService()

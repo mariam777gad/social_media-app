@@ -95,7 +95,7 @@ class NotificationService {
         });
         return 'All notifications marked as read';
     }
-    async deleteNotification({ notificationId }, user) {
+    async hardDeleteNotification({ notificationId }, user) {
         const notification = await this.notificationRepository.findOneAndDelete({
             filter: {
                 _id: (0, utils_1.toObjectId)(notificationId),
@@ -106,6 +106,19 @@ class NotificationService {
             throw new exception_1.NotFoundException('Notification not found');
         }
         return 'Notification Deleted Successfullt';
+    }
+    async softDeleteNotification({ notificationId }, user) {
+        const notification = await this.notificationRepository.findOneAndUpdate({
+            filter: {
+                _id: (0, utils_1.toObjectId)(notificationId),
+                recipient_id: user._id
+            },
+            update: { deletedAt: new Date() }
+        });
+        if (!notification) {
+            throw new exception_1.NotFoundException('Notification not found');
+        }
+        return 'Notification Deleted Successfully';
     }
     async deleteCommentNotifications(commentIds) {
         await this.notificationRepository.deleteMany({ filter: { target_id: { $in: commentIds } } });

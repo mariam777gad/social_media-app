@@ -61,12 +61,23 @@ router.patch("/mark-as-read/:notificationId",
     )
 );
 
-router.delete("/delete-notification/:notificationId",
+router.delete("/hard-delete/:notificationId",
     authentication(),
     validation(validators.NotificationId),
     ResponseFormatter(
         async (req: Request, res: Response, next: NextFunction): Promise<ISuccessResponse<string>> => {
-            const data = await notificationService.deleteNotification(req.validate.params as NotificationIdDTO['params'], req.user);
+            const data = await notificationService.hardDeleteNotification(req.validate.params as NotificationIdDTO['params'], req.user);
+            return { message: 'Notification deleted successfully', data };
+        }
+    )
+);
+
+router.delete("/soft-delete/:notificationId",
+    authentication(),
+    validation(validators.NotificationId),
+    ResponseFormatter(
+        async (req: Request, res: Response, next: NextFunction): Promise<ISuccessResponse<string>> => {
+            const data = await notificationService.softDeleteNotification(req.validate.params as NotificationIdDTO['params'], req.user);
             return { message: 'Notification deleted successfully', data };
         }
     )

@@ -8,4 +8,5 @@ export interface INotification {
     target_id: mongoose.Types.ObjectId;
     isRead: boolean;
     createdAt: Date;
+    deletedAt?: Date
 }

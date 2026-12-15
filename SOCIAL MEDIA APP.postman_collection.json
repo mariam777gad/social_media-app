@@ -85,7 +85,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"email\": \"mariammgad77@gmail.com\",\r\n    \"password\": \"Mariam78@@1\",\r\n    \"FCM\": \"d0cUN8WqGm-FAlya1GHlp9:APA91bGkBYKlF209rTMempndMM5S5r_XAM_WdQnfhGtLsB18FzBk9CIuwQJ8FiHxL8rdzdonzA_MlfANd-cpYZasJ-qy1_OnXRxdelmTfqTBE9Y3blFVsuA\"\r\n}",
+              "raw": "{\r\n    \"email\": \"mariamgad7777@gmail.com\",\r\n    \"password\": \"Mariam78@@1\",\r\n    \"FCM\": \"d0cUN8WqGm-FAlya1GHlp9:APA91bGkBYKlF209rTMempndMM5S5r_XAM_WdQnfhGtLsB18FzBk9CIuwQJ8FiHxL8rdzdonzA_MlfANd-cpYZasJ-qy1_OnXRxdelmTfqTBE9Y3blFVsuA\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -956,7 +956,7 @@
               "variable": [
                 {
                   "key": "notificationId",
-                  "value": "6b14175875c9aa87d9bd0fd4"
+                  "value": "6b20992b5a09e274124d8ccf"
                 }
               ]
             }
@@ -1041,7 +1041,7 @@
           "response": []
         },
         {
-          "name": "delete notification",
+          "name": "hard delete notification",
           "request": {
             "auth": {
               "type": "bearer",
@@ -1062,20 +1062,62 @@
               }
             ],
             "url": {
-              "raw": "localhost:3000/notification/delete-notification/:notificationId",
+              "raw": "localhost:3000/notification/hard-delete/:notificationId",
               "host": [
                 "localhost"
               ],
               "port": "3000",
               "path": [
                 "notification",
-                "delete-notification",
+                "hard-delete",
                 ":notificationId"
               ],
               "variable": [
                 {
                   "key": "notificationId",
-                  "value": "6b14175875c9aa87d9bd0fd4"
+                  "value": "6b2099ca5a09e274124d8cd1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "soft delete notification",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "Eg"
+              }
+            ],
+            "url": {
+              "raw": "localhost:3000/notification/soft-delete/:notificationId",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "notification",
+                "soft-delete",
+                ":notificationId"
+              ],
+              "variable": [
+                {
+                  "key": "notificationId",
+                  "value": "6b2099ca5a09e274124d8cd1"
                 }
               ]
             }
@@ -2095,7 +2137,7 @@
           "response": []
         },
         {
-          "name": "delete post",
+          "name": "hard delete post",
           "request": {
             "auth": {
               "type": "bearer",
@@ -2115,12 +2157,47 @@
               }
             ],
             "url": {
-              "raw": "{{BASE_URL}}/post/{{postId}}",
+              "raw": "{{BASE_URL}}/post/hard-delete/{{postId}}",
               "host": [
                 "{{BASE_URL}}"
               ],
               "path": [
                 "post",
+                "hard-delete",
+                "{{postId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "soft delete post",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/post/soft-delete/{{postId}}",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "post",
+                "soft-delete",
                 "{{postId}}"
               ]
             }
@@ -2417,7 +2494,7 @@
           "response": []
         },
         {
-          "name": "delete comment",
+          "name": "hard delete comment",
           "request": {
             "auth": {
               "type": "bearer",
@@ -2437,12 +2514,48 @@
               }
             ],
             "url": {
-              "raw": "{{BASE_URL}}/comment/{{postId}}/{{commentId}}",
+              "raw": "{{BASE_URL}}/comment/hard-delete/{{postId}}/{{commentId}}",
               "host": [
                 "{{BASE_URL}}"
               ],
               "path": [
                 "comment",
+                "hard-delete",
+                "{{postId}}",
+                "{{commentId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "soft delete comment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{BEARER_ACCESS_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/comment/soft-delete/{{postId}}/{{commentId}}",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "comment",
+                "soft-delete",
                 "{{postId}}",
                 "{{commentId}}"
               ]

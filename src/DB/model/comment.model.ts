@@ -33,8 +33,10 @@ const CommentSchema = new mongoose.Schema<IComment>({
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User'
     }],
-
-    reactions: [ReactionSchema]
+    reactions: [ReactionSchema],
+    deletedAt: {
+        type: Date
+    }
 
 }, {
     collection: 'SOCIAL_APP_COMMENTS',
@@ -54,6 +56,17 @@ CommentSchema.virtual("replies", {
     ref: "Comment",
     justOne: true
 })
+
+CommentSchema.pre(
+    ['find', 'findOne', 'countDocuments', 'updateOne', 'updateMany', 'findOneAndUpdate'],
+    function () {
+        const query = this.getFilter()
+
+        if (query.paranoid !== false) {
+            this.setQuery({ ...query, deletedAt: null })
+        }
+    }
+)
 
 export const CommentModel = mongoose.models.Comment || mongoose.model<IComment>('Comment', CommentSchema)
 export type HComment = HydratedDocument<IComment>

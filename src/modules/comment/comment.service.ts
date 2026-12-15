@@ -1,6 +1,6 @@
 import { BadRequestException, NotFoundException } from "../../common/exception";
 import { IComment, IPaginate } from "../../common/interface";
-import { CommentRepository, FollowRepository, PostRepository, UserRepository } from "../../common/repository";
+import { CommentRepository, FollowRepository, NotificationRepository, PostRepository, UserRepository } from "../../common/repository";
 import { cacheService, CacheService, cloudService, CloudService, notificationFCMService, NotificationFCMService, tokenService, TokenService } from "../../common/service";
 import { IFile } from "../../common/types";
 import { createOtp } from "../../common/utils/email";
@@ -16,20 +16,19 @@ export class CommentService {
     private readonly followRepository: FollowRepository
     private readonly postRepository: PostRepository
     private readonly commentRepository: CommentRepository
+    private readonly notificationRepository: NotificationRepository
     private readonly casheService: CacheService
     private readonly tokenService: TokenService
     private readonly cloudService: CloudService
-    private notificationFCMService: NotificationFCMService
-    private postService: PostService
-    private notificationService: NotificationService
-
-
-
+    private readonly notificationFCMService: NotificationFCMService
+    private readonly postService: PostService
+    private readonly notificationService: NotificationService
     constructor() {
         this.userRepository = new UserRepository()
         this.followRepository = new FollowRepository()
         this.postRepository = new PostRepository()
         this.commentRepository = new CommentRepository()
+        this.notificationRepository = new NotificationRepository()
         this.casheService = cacheService
         this.tokenService = tokenService
         this.cloudService = cloudService
@@ -106,6 +105,8 @@ export class CommentService {
         })
         if (!comment?.postId) { throw new NotFoundException(" Invalid Comment") }
 
+        if (comment.commentId) throw new BadRequestException("Can't reply to a reply")
+            
         const post = await this.postService.getPost(postId, user)
 
         const folderId = createOtp()
@@ -386,7 +387,7 @@ export class CommentService {
         return comment.toJSON()
     }
 
-    async deleteComment({ postId, commentId }: commentByIdDTO['params'], user: HUser): Promise<string> {
+    async hardDeleteComment({ postId, commentId }: commentByIdDTO['params'], user: HUser): Promise<string> {
 
         const post = await this.postService.getPost(postId, user)
 
@@ -405,7 +406,7 @@ export class CommentService {
         const Keys: string[] = [...comment.attachments]
         const deleteCommentIds: string[] = [comment._id.toString()]
 
-        const replies = await this.commentRepository.find({ filter: { commentId } })
+        const replies = await this.commentRepository.find({ filter: { commentId, paranoid: false } })
 
         for (const reply of replies) {
             Keys.push(...reply.attachments)
@@ -422,6 +423,37 @@ export class CommentService {
         return 'Comment Deleted Successfully'
     }
 
+    async softDeleteComment({ postId, commentId }: commentByIdDTO['params'], user: HUser): Promise<string> {
+
+        const post = await this.postService.getPost(postId, user)
+
+        // comment owner & post owner can delete comment 
+        const postOwner = post.createdBy.toString() === user._id.toString()
+
+        const comment = await this.commentRepository.findOneAndUpdate({
+            filter: {
+                _id: commentId,
+                postId,
+                ...(postOwner ? {} : { createdBy: user._id })
+            },
+            update: { deletedAt: new Date() }
+        })
+        if (!comment) { throw new NotFoundException("Invalid Comment Id") }
+
+        const replies = await this.commentRepository.find({ filter: { commentId } })
+        const deletedCommentIds = [comment._id.toString(), ...replies.map(reply => reply._id.toString())]
+
+        await this.commentRepository.updateMany({
+            filter: { commentId },
+            update: { deletedAt: new Date() }
+        })
+
+        await this.notificationRepository.updateMany({
+            filter: { target_id: { $in: deletedCommentIds.map(id => toObjectId(id)) } },
+            update: { deletedAt: new Date() }
+        })
+        return 'Comment Deleted Successfully'
+    }
 }
 
 export const commentService = new CommentService()
